@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OrtoPick V2</title>
+  <meta name="theme-color" content="#15803d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <style>
+    :root {
+      --bg: #f4f6f4;
+      --surface: #ffffff;
+      --text: #162119;
+      --muted: #5a6b5e;
+      --border: #d8e1d9;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-soft: #e8f5ec;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(20, 40, 25, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    header .sub {
+      font-size: 0.72rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+    }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.4; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row > * { flex: 1 1 140px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e8eee9; color: var(--text); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); }
+    .btn-blue { background: var(--blue-soft); color: var(--blue); }
+    .btn-sm { padding: 7px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 8px;
+      border-bottom: 1px solid #eef2ef;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-row.status-done .item-text {
+      text-decoration: line-through;
+      color: #6b7b6e;
+    }
+    .item-row.status-missing .item-text {
+      text-decoration: line-through;
+      color: var(--danger);
+    }
+    .item-check-btn, .item-miss-btn {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .item-check-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .item-miss-btn.active {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    .item-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .item-main {
+      font-size: 0.94rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .item-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .order-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .order-context {
+      font-size: 0.8rem;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 4px 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .order-footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #eef2ef;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .order-footer-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .order-total-input {
+      max-width: 135px;
+      font-weight: 700;
+    }
+    .order-note-input {
+      flex: 1 1 180px;
+      font-size: 0.86rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .stat-box {
+      background: #f4f7f4;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      border: 1px solid transparent;
+    }
+    .alert-warn {
+      background: var(--warn-soft);
+      color: #78350f;
+      border-color: #fcd34d;
+    }
+    .alert-ok {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: #86efac;
+    }
+
+    .preview-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .preview-item {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 7px 8px;
+      border-bottom: 1px solid #eef2ef;
+      background: #fff;
+    }
+    .preview-item:last-child { border-bottom: none; }
+    .preview-qty { width: 88px; }
+    .preview-name { flex: 1; }
+    .preview-note { width: 130px; font-size: 0.82rem; }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    .nav button {
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav button.active {
+      color: var(--primary);
+      background: #f2f9f4;
+    }
+    .nav .icon { font-size: 1.2rem; line-height: 1; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 12, 0.48);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #162119;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>OrtoPick V2</h1>
+    <div class="sub">Parser ordini · Banco · Clienti · Merge sicuro</div>
+  </div>
+  <div id="headerStats" class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">0 ordini</div>
+</header>
+
+<main class="container">
+
+  <!-- TAB 1: NUOVO / PARSER -->
+  <section id="tab-new" class="tab-view active">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <h2 style="margin:0;" id="parserFormTitle">Nuovo ordine dal messaggio</h2>
+        <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-sm" style="display:none;">Annulla modifica</button>
+      </div>
+
+      <div id="editOrderBanner" class="alert-box alert-warn" style="display:none;">
+        Stai modificando un ordine già presente in <strong>Banco</strong>. Quando salvi, l'ordine esistente verrà aggiornato.
+      </div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <label for="orderClientSelect">Cliente</label>
+          <select id="orderClientSelect"></select>
+        </div>
+        <div>
+          <label for="orderDateInput">Data consegna / riferimento</label>
+          <input type="text" id="orderDateInput" placeholder="Es. oggi, martedì, domani" />
+        </div>
+      </div>
+
+      <label for="rawMessageInput">Messaggio WhatsApp / testo in flusso continuo</label>
+      <textarea id="rawMessageInput" placeholder="Incolla qui l'ordine (es. 1 cavolo cappuccio bianco e 1 rosso, 1 e 1/2 kg spinaci, patate 2 kili, broccoli 1 k, rucola...)"></textarea>
+
+      <div class="row" style="margin-top:10px;">
+        <button type="button" id="extractBtn" class="btn btn-primary">Estrai prodotti</button>
+        <button type="button" id="clearParserBtn" class="btn btn-secondary">Pulisci</button>
+      </div>
+    </div>
+
+    <div id="previewCard" class="card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 style="margin:0;">Anteprima righe estratte</h3>
+        <button type="button" id="addPreviewRowBtn" class="btn btn-secondary btn-sm">+ Riga</button>
+      </div>
+      <div id="previewContextBox" class="order-context" style="display:none;margin-top:8px;"></div>
+      <div id="previewList" class="preview-list"></div>
+      <div style="margin-top:10px;">
+        <label for="previewOrderNote">Nota ordine (opzionale)</label>
+        <input type="text" id="previewOrderNote" placeholder="Es. per Ivana domani, tutto fresco..." />
+      </div>
+      <button type="button" id="saveOrderBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Salva in Banco</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: BANCO -->
+  <section id="tab-banco" class="tab-view">
+    <div class="card">
+      <div class="row">
+        <div>
+          <input type="search" id="bancoSearchInput" placeholder="Cerca cliente, prodotto o nota..." />
+        </div>
+        <select id="bancoFilterSelect" style="max-width:170px;">
+          <option value="all">Tutti gli ordini</option>
+          <option value="open">Da completare</option>
+          <option value="done">Completati</option>
+          <option value="missing">Con mancanti</option>
+        </select>
+      </div>
+    </div>
+    <div id="bancoList"></div>
+  </section>
+
+  <!-- TAB 3: CLIENTI -->
+  <section id="tab-clients" class="tab-view">
+    <div class="card">
+      <h2>Aggiungi cliente</h2>
+      <div class="row">
+        <div>
+          <label for="newClientName">Nome e cognome</label>
+          <input type="text" id="newClientName" placeholder="Es. Mario Rossi" />
+        </div>
+        <div>
+          <label for="newClientPhone">Telefono</label>
+          <input type="tel" id="newClientPhone" placeholder="Es. 3331234567" />
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label for="newClientNotes">Note</label>
+        <input type="text" id="newClientNotes" placeholder="Es. consegna pomeriggio, preferisce mele Fuji" />
+      </div>
+      <div id="dupWarningBox" class="alert-box alert-warn" style="display:none;margin-top:10px;"></div>
+      <div class="row" style="margin-top:10px;">
+        <button type="button" id="addClientBtn" class="btn btn-primary">Salva cliente</button>
+        <button type="button" id="openMergeClientsBtn" class="btn btn-blue">Unisci clienti</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <input type="search" id="clientsSearchInput" placeholder="Cerca cliente per nome o telefono..." />
+    </div>
+    <div id="clientsList"></div>
+  </section>
+
+  <!-- TAB 4: BACKUP & MERGE -->
+  <section id="tab-backup" class="tab-view">
+    <div class="card">
+      <h2>Esporta backup JSON</h2>
+      <p class="muted" style="margin-top:0;">Salva una copia di clienti, ordini e chiusure cassa del tuo dispositivo.</p>
+      <button type="button" id="exportJsonBtn" class="btn btn-primary btn-block">Esporta JSON</button>
+    </div>
+
+    <div class="card">
+      <h2>Merge JSON sicuro</h2>
+      <p class="muted" style="margin-top:0;">
+        Unisce il file importato ai tuoi dati attuali senza cancellare nulla:
+        per gli ordini con lo stesso ID vince la versione con più voci gestite (spuntate/mancanti) o importo compilato.
+        I clienti duplicati (stesso telefono normalizzato o stesso nome senza telefono in conflitto) vengono rilevati e proposti per l'unione.
+      </p>
+      <input type="file" id="importJsonInput" accept="application/json,.json" />
+      <div id="mergeReportBox" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Riepilogo rapido</h2>
+      <div id="summaryStats" class="stats-grid"></div>
+      <button type="button" id="closeCashBtn" class="btn btn-secondary btn-block" style="margin-top:8px;">Registra chiusura cassa di oggi</button>
+      <div id="closuresList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav">
+  <button type="button" data-tab="new" class="active"><span class="icon">📝</span>Nuovo</button>
+  <button type="button" data-tab="banco"><span class="icon">🧺</span>Banco</button>
+  <button type="button" data-tab="clients"><span class="icon">👥</span>Clienti</button>
+  <button type="button" data-tab="backup"><span class="icon">🔄</span>Backup</button>
+</nav>
+
+<!-- MODAL UNIONE CLIENTI -->
+<div id="mergeClientsModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin-top:0;">Unisci due clienti</h3>
+    <p class="muted" style="margin-top:0;">
+      Tutti gli ordini della scheda <strong>duplicata</strong> verranno spostati sulla scheda <strong>principale</strong>.
+      Telefono e note mancanti verranno completati automaticamente.
+    </p>
+    <div style="margin-bottom:10px;">
+      <label for="mergePrimarySelect">Cliente PRINCIPALE (da tenere)</label>
+      <select id="mergePrimarySelect"></select>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label for="mergeDuplicateSelect">Cliente DUPLICATO (da rimuovere)</label>
+      <select id="mergeDuplicateSelect"></select>
+    </div>
+    <div class="row">
+      <button type="button" id="confirmMergeClientsBtn" class="btn btn-primary">Unisci ora</button>
+      <button type="button" id="closeMergeClientsBtn" class="btn btn-secondary">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'ortopick_v2_state';
+  const BANCO_CLIENT_ID = 'c_banco';
+
+  function defaultState() {
+    return {
+      clients: [
+        { id: BANCO_CLIENT_ID, name: 'Cliente Banco', phone: '', notes: 'Vendita al banco' }
+      ],
+      orders: [],
+      closures: []
+    };
+  }
+
+  let state = loadState();
+  let previewItems = [];
+  let previewContext = '';
+  let editingOrderId = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.clients) || !Array.isArray(parsed.orders)) {
+        return defaultState();
+      }
+      if (!parsed.clients.some(c => c.id === BANCO_CLIENT_ID)) {
+        parsed.clients.unshift({ id: BANCO_CLIENT_ID, name: 'Cliente Banco', phone: '', notes: 'Vendita al banco' });
+      }
+      if (!Array.isArray(parsed.closures)) parsed.closures = [];
+      return parsed;
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateHeaderStats();
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+  }
+
+  function normPhone(p) {
+    if (!p) return '';
+    let s = String(p).replace(/\D/g, '');
+    if (s.startsWith('0039')) s = s.slice(4);
+    else if (s.startsWith('39') && s.length > 10) s = s.slice(2);
+    return s;
+  }
+
+  function normName(n) {
+    if (!n) return '';
+    return String(n)
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function formatEuro(num) {
+    const v = Number(num) || 0;
+    return v.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function findDuplicateClient(name, phone, excludeId = null) {
+    const np = normPhone(phone);
+    const nn = normName(name);
+    for (const c of state.clients) {
+      if (c.id === excludeId || c.id === BANCO_CLIENT_ID) continue;
+      const cp = normPhone(c.phone);
+      const cn = normName(c.name);
+      if (np && cp && np === cp) {
+        return { client: c, reason: 'stesso telefono' };
+      }
+      if (nn && cn && nn === cn && (!np || !cp)) {
+        return { client: c, reason: 'stesso nome' };
+      }
+    }
+    return null;
+  }
+
+  /* ================= PARSER V2 ================= */
+  const WORD_NUMS = {
+    'un': '1', 'uno': '1', 'una': '1',
+    'due': '2', 'tre': '3', 'quattro': '4', 'cinque': '5',
+    'sei': '6', 'sette': '7', 'otto': '8', 'nove': '9', 'dieci': '10',
+    'mezzo': '0,5', 'mezza': '0,5'
+  };
+
+  const UNIT_MAP = {
+    'kg': 'kg', 'kilo': 'kg', 'kili': 'kg', 'chilo': 'kg', 'chili': 'kg', 'k': 'kg',
+    'g': 'g', 'gr': 'g', 'grammi': 'g', 'grammo': 'g',
+    'hg': 'hg', 'etto': 'hg', 'etti': 'hg',
+    'mazzo': 'mazzo', 'mazzi': 'mazzo',
+    'sacchetto': 'sacchetto', 'sacchetti': 'sacchetto',
+    'trancio': 'trancio', 'tranci': 'trancio',
+    'teglia': 'teglia', 'teglie': 'teglia',
+    'fila': 'fila', 'file': 'fila',
+    'pianta': 'pianta', 'piante': 'piante',
+    'albero': 'alberi', 'alberi': 'alberi',
+    'costa': 'coste', 'coste': 'coste',
+    'mucchietto': 'mucchietto', 'filetto': 'filetto', 'filetti': 'filetti'
+  };
+
+  function cleanGreeting(text) {
+    return text
+      .replace(/\b(buongiorno|buonasera|buona\s+sera|ciao|salve|grazie(\s+mille)?|ok\??|per\s+favore|vorrei)\b[:!,.\s]*/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function parseOrderText(rawText) {
+    const contextNotes = [];
+    let text = String(rawText || '').replace(/\r/g, '');
+
+    // Estrae intestazioni di contesto come "Per martedi:", "Ordine x Ivana domani:"
+    const perMatch = text.match(/\b(per\s+(?:luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica|domani|oggi))\b[:\s]*/i);
+    if (perMatch) {
+      contextNotes.push(perMatch[1].trim());
+      text = text.replace(perMatch[0], '');
+    }
+    const ordXMatch = text.match(/\b(ordine\s+(?:x|per)\s+[^\n:]{2,35})[:\s]*/i);
+    if (ordXMatch) {
+      contextNotes.push(ordXMatch[1].trim());
+      text = text.replace(ordXMatch[0], '');
+    }
+
+    // Rimuove emoji comuni e normalizza punti attaccati a parola (.rucola -> , rucola)
+    text = text
+      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+      .replace(/(\d+\s*(?:kg|g|gr|hg|k))\.\s*/gi, '$1 ')
+      .replace(/;\s*\.?/g, '\n')
+      .replace(/([a-zàèéìòù])\.([a-zàèéìòù])/gi, '$1\n$2')
+      .replace(/\n\s*-\s*/g, '\n')
+      .replace(/^\s*-\s*/g, '');
+
+    // Protegge parentesi da split indesiderati
+    const parens = [];
+    text = text.replace(/\(([^)]*)\)/g, (_, inner) => {
+      parens.push(inner.trim());
+      return ` __PAREN_${parens.length - 1}__ `;
+    });
+
+    // Divide per a capo e virgole
+    const roughChunks = text.split(/[\n,;]+/);
+    const expandedChunks = [];
+
+    for (let ch of roughChunks) {
+      ch = ch.trim();
+      if (!ch) continue;
+      // Spezza flussi continui tipo "2kg di arance 2kg di clementine 6 fuji"
+      const parts = ch.split(/(?=\b(?:\d+\s*(?:e\s*1\/2|\/\d+|-\d+)?\s*(?:kg|kili|kilo|k|g|gr|hg|chilo|chili)?\b|mezzo\s+(?:kg|chilo|k)|mezza\b|un\s+(?:trancio|sacchetto|mazzo|chilo|kg)\b|una\s+(?:teglia|fila|verza|pianta)\b))/i);
+      let current = '';
+      for (let p of parts) {
+        p = p.trim();
+        if (!p) continue;
+        // Se la parte inizia con "o 2" o "se " resta attaccata alla precedente
+        if (/^(o\s+\d|se\s+|e\s+1\/2|di\s+)/i.test(p) && current) {
+          current += ' ' + p;
+        } else {
+          if (current) expandedChunks.push(current.trim());
+          current = p;
+        }
+      }
+      if (current) expandedChunks.push(current.trim());
+    }
+
+    const items = [];
+    let lastBaseItem = null;
+    let lastUnit = '';
+
+    for (let raw of expandedChunks) {
+      // Ripristina parentesi
+      let noteParts = [];
+      let line = raw.replace(/__PAREN_(\d+)__/g, (_, idx) => {
+        if (parens[idx]) noteParts.push(parens[idx]);
+        return ' ';
+      }).replace(/\s+/g, ' ').trim();
+
+      // Gestisce "X e uno di Y" / "1 cavolo cappuccio bianco e 1 rosso"
+      const subLines = [];
+      if (/\s+e\s+(?=(?:uno|una|un|\d+|qualcosa)\b)/i.test(line)) {
+        const splitE = line.split(/\s+e\s+(?=(?:uno|una|un|\d+|qualcosa)\b)/i);
+        splitE.forEach((s, i) => subLines.push({ text: s.trim(), afterE: i > 0 }));
+      } else {
+        subLines.push({ text: line, afterE: false });
+      }
+
+      for (const segObj of subLines) {
+        let seg = cleanGreeting(segObj.text);
+        if (!seg || /^(susanna|ivan[a]?|mamma|grazie|ok)$/i.test(seg)) continue;
+
+        let checkFlag = false;
+        if (/\b(se\s+|o\s+\d|qualcosa\s+per|equivalente|come\s+domenica)\b/i.test(seg) || noteParts.some(n => /\b(se\s+|o\s+\d|equivalente)\b/i.test(n))) {
+          checkFlag = true;
+        }
+
+        // Estrae condizioni "o 2 se..." o "se stanno a..." come nota
+        const condMatch = seg.match(/\b((?:o\s+\d+[^,]*|se\s+[^,]+|per\s+fare\s+[^,]+|per\s+\d+\s+persone|per\s+mamma))$/i);
+        if (condMatch) {
+          noteParts.push(condMatch[1].trim());
+          seg = seg.slice(0, condMatch.index).trim();
+        }
+
+        let qty = '';
+        let unit = '';
+        let name = seg;
+
+        // 1) "1 e 1/2 kg spinaci"
+        let m = seg.match(/^(\d+)\s+e\s+1\/2\s*(kg|kili|kilo|k|g|gr|hg|chilo|chili)?\s*(?:di\s+|d['’]\s*)?(.+)$/i);
+        if (m) {
+          qty = m[1] + ',5';
+          unit = m[2] ? (UNIT_MAP[m[2].toLowerCase()] || m[2].toLowerCase()) : '';
+          name = m[3];
+        } else {
+          // 2) "1/2 kg di noci"
+          m = seg.match(/^1\/2\s*(kg|kili|kilo|k|g|gr|hg|chilo|chili)?\s*(?:di\s+|d['’]\s*)?(.+)$/i);
+          if (m) {
+            qty = '0,5';
+            unit = m[1] ? (UNIT_MAP[m[1].toLowerCase()] || m[1].toLowerCase()) : '';
+            name = m[2];
+          } else {
+            // 3) Quantità posticipata: "patate 2 kili", "broccoli 1 k", "sgombro mezzo chilo"
+            m = seg.match(/^(.+?)\s+(\d+(?:[.,]\d+)?|mezzo|mezza)\s*(kg|kili|kilo|k|g|gr|hg|chilo|chili)\s*$/i);
+            if (m) {
+              name = m[1];
+              const qRaw = m[2].toLowerCase();
+              qty = WORD_NUMS[qRaw] || qRaw;
+              unit = UNIT_MAP[m[3].toLowerCase()] || m[3].toLowerCase();
+            } else {
+              // 4) Quantità all'inizio (numero, intervallo 4-5, frazione 2/3, parola)
+              m = seg.match(/^(\d+(?:[.,/-]\d+)?|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|mezzo|mezza)\s*(kg|kili|kilo|k|g|gr|hg|chilo|chili|mazzo|mazzi|sacchetto|sacchetti|trancio|tranci|teglia|teglie|fila|file|pianta|piante|albero|alberi|costa|coste|mucchietto|filetto|filetti)?\s*(?:di\s+|d['’]\s*)?(.+)$/i);
+              if (m) {
+                const qRaw = m[1].toLowerCase();
+                qty = WORD_NUMS[qRaw] || qRaw;
+                unit = m[2] ? (UNIT_MAP[m[2].toLowerCase()] || m[2].toLowerCase()) : '';
+                name = m[3];
+              }
+            }
+          }
+        }
+
+        // Default 1 se manca quantità
+        if (!qty) qty = '1';
+
+        name = name.replace(/^(?:di\s+|d['’]\s*)/i, '').replace(/[.:\s]+$/g, '').trim();
+
+        // Eredità dopo "e": es. "1 cavolo cappuccio bianco e 1 rosso"
+        if (segObj.afterE) {
+          if (/^(rosso|rossa|bianco|bianca|verde|giallo|gialla)$/i.test(name) && lastBaseItem) {
+            const baseWords = lastBaseItem.split(/\s+/);
+            if (baseWords.length > 1) baseWords.pop();
+            name = baseWords.join(' ') + ' ' + name;
+          }
+          if (!unit && lastUnit && /^(cozze|vongole|spinaci|patate)$/i.test(name)) {
+            unit = lastUnit;
+          }
+        }
+
+        if (!name) continue;
+        // Normalizza singolare "fuji" -> "mele fuji"
+        if (/^fuji$/i.test(name)) name = 'mele Fuji';
+
+        lastBaseItem = name;
+        lastUnit = unit;
+
+        items.push({
+          id: uid('i'),
+          qty: (qty + (unit ? ' ' + unit : '')).trim(),
+          name: name,
+          note: noteParts.join(' · '),
+          status: 'pending', // 'pending' | 'done' | 'missing'
+          needsCheck: checkFlag
+        });
+      }
+    }
+
+    return { items, context: contextNotes.join(' · ') };
+  }
+
+  /* ================= RENDERING ================= */
+  function renderClientSelect() {
+    const sel = document.getElementById('orderClientSelect');
+    const current = sel.value || BANCO_CLIENT_ID;
+    const sorted = [...state.clients].sort((a, b) => {
+      if (a.id === BANCO_CLIENT_ID) return -1;
+      if (b.id === BANCO_CLIENT_ID) return 1;
+      return a.name.localeCompare(b.name, 'it');
+    });
+    sel.innerHTML = sorted.map(c => `<option value="${c.id}">${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>`).join('');
+    if (sorted.some(c => c.id === current)) sel.value = current;
+  }
+
+  function renderPreview() {
+    const card = document.getElementById('previewCard');
+    const ctxBox = document.getElementById('previewContextBox');
+    const list = document.getElementById('previewList');
+    if (previewItems.length === 0) {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'block';
+    if (previewContext) {
+      ctxBox.style.display = 'block';
+      ctxBox.textContent = 'Contesto rilevato: ' + previewContext;
+    } else {
+      ctxBox.style.display = 'none';
+    }
+    list.innerHTML = previewItems.map((it, idx) => `
+      <div class="preview-item">
+        <input type="text" class="preview-qty" value="${escapeHtml(it.qty)}" data-idx="${idx}" data-field="qty" />
+        <input type="text" class="preview-name" value="${escapeHtml(it.name)}" data-idx="${idx}" data-field="name" />
+        <input type="text" class="preview-note" value="${escapeHtml(it.note || '')}" placeholder="Nota" data-idx="${idx}" data-field="note" />
+        ${it.needsCheck ? '<span class="badge badge-warn" title="Frase condizionale o da verificare">?</span>' : ''}
+        <button type="button" class="btn btn-danger btn-sm" data-del-preview="${idx}">×</button>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const i = Number(inp.dataset.idx);
+        const f = inp.dataset.field;
+        previewItems[i][f] = inp.value;
+      });
+    });
+    list.querySelectorAll('[data-del-preview]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        previewItems.splice(Number(btn.dataset.delPreview), 1);
+        renderPreview();
+      });
+    });
+  }
+
+  function getClientById(id) {
+    return state.clients.find(c => c.id === id) || { id: BANCO_CLIENT_ID, name: 'Cliente Banco', phone: '' };
+  }
+
+  function renderBanco() {
+    const q = normName(document.getElementById('bancoSearchInput').value);
+    const filter = document.getElementById('bancoFilterSelect').value;
+    const container = document.getElementById('bancoList');
+
+    let orders = [...state.orders].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    orders = orders.filter(o => {
+      const c = getClientById(o.clientId);
+      const totalItems = o.items.length;
+      const handled = o.items.filter(it => it.status === 'done' || it.status === 'missing').length;
+      const hasMissing = o.items.some(it => it.status === 'missing');
+      const isDone = totalItems > 0 && handled === totalItems;
+
+      if (filter === 'open' && isDone) return false;
+      if (filter === 'done' && !isDone) return false;
+      if (filter === 'missing' && !hasMissing) return false;
+
+      if (!q) return true;
+      const hay = normName([
+        c.name, o.context, o.note, o.dateLabel,
+        ...o.items.map(it => it.name + ' ' + (it.note || ''))
+      ].join(' '));
+      return hay.includes(q);
+    });
+
+    if (orders.length === 0) {
+      container.innerHTML = `<div class="card"><p class="muted" style="margin:0;">Nessun ordine da mostrare.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = orders.map(o => {
+      const c = getClientById(o.clientId);
+      const doneCount = o.items.filter(it => it.status === 'done').length;
+      const missCount = o.items.filter(it => it.status === 'missing').length;
+      return `
+        <div class="card" data-order-id="${o.id}">
+          <div class="order-header">
+            <div>
+              <div class="order-title">${escapeHtml(c.name)}</div>
+              <div class="muted">${o.dateLabel ? escapeHtml(o.dateLabel) + ' · ' : ''}${doneCount}/${o.items.length} pesati${missCount ? ` · <span style="color:var(--danger);font-weight:600;">${missCount} mancanti</span>` : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              <button type="button" class="btn btn-blue btn-sm" data-send-parser="${o.id}" title="Riporta al parser per modificare">✏️ Parser</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-order="${o.id}" title="Elimina ordine">🗑</button>
+            </div>
+          </div>
+
+          ${o.context ? `<div class="order-context">${escapeHtml(o.context)}</div>` : ''}
+
+          <div>
+            ${o.items.map(it => `
+              <div class="item-row status-${it.status || 'pending'}">
+                <button type="button" class="item-check-btn ${it.status === 'done' ? 'active' : ''}" data-item-toggle="done" data-oid="${o.id}" data-iid="${it.id}" title="Pesato / OK">✓</button>
+                <div class="item-text">
+                  <div class="item-main">${escapeHtml(it.qty)} · ${escapeHtml(it.name)}</div>
+                  ${(it.note || it.needsCheck) ? `
+                    <div class="item-meta">
+                      ${it.needsCheck ? '<span class="badge badge-warn">Da verificare</span>' : ''}
+                      ${it.note ? `<span>${escapeHtml(it.note)}</span>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+                <button type="button" class="item-miss-btn ${it.status === 'missing' ? 'active' : ''}" data-item-toggle="missing" data-oid="${o.id}" data-iid="${it.id}" title="Prodotto mancante">✕</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="order-footer">
+            <div class="order-footer-row">
+              <label style="margin:0;min-width:52px;">Totale €</label>
+              <input type="number" step="0.01" inputmode="decimal" class="order-total-input" data-order-total="${o.id}" value="${o.total !== '' && o.total != null ? o.total : ''}" placeholder="0,00" />
+              <input type="text" class="order-note-input" data-order-note="${o.id}" value="${escapeHtml(o.note || '')}" placeholder="Nota fine ordine (es. mancava basilico, passa alle 18)..." />
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('[data-item-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ord = state.orders.find(x => x.id === btn.dataset.oid);
+        if (!ord) return;
+        const item = ord.items.find(x => x.id === btn.dataset.iid);
+        if (!item) return;
+        const target = btn.dataset.itemToggle;
+        item.status = (item.status === target) ? 'pending' : target;
+        saveState();
+        renderBanco();
+      });
+    });
+
+    container.querySelectorAll('[data-order-total]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const ord = state.orders.find(x => x.id === inp.dataset.orderTotal);
+        if (!ord) return;
+        ord.total = inp.value === '' ? '' : Number(inp.value);
+        saveState();
+        renderClients();
+        renderBackupStats();
+      });
+    });
+
+    container.querySelectorAll('[data-order-note]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const ord = state.orders.find(x => x.id === inp.dataset.orderNote);
+        if (!ord) return;
+        ord.note = inp.value.trim();
+        saveState();
+      });
+    });
+
+    container.querySelectorAll('[data-send-parser]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ord = state.orders.find(x => x.id === btn.dataset.sendParser);
+        if (!ord) return;
+        editingOrderId = ord.id;
+        document.getElementById('parserFormTitle').textContent = 'Modifica ordine dal Banco';
+        document.getElementById('editOrderBanner').style.display = 'block';
+        document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+        document.getElementById('orderClientSelect').value = ord.clientId;
+        document.getElementById('orderDateInput').value = ord.dateLabel || '';
+        document.getElementById('rawMessageInput').value = ord.rawText || ord.items.map(i => `${i.qty} ${i.name}`).join('\n');
+        document.getElementById('previewOrderNote').value = ord.note || '';
+        previewItems = ord.items.map(i => ({ ...i }));
+        previewContext = ord.context || '';
+        renderPreview();
+        switchTab('new');
+        showToast('Ordine riportato nel parser');
+      });
+    });
+
+    container.querySelectorAll('[data-del-order]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Eliminare questo ordine?')) return;
+        state.orders = state.orders.filter(x => x.id !== btn.dataset.delOrder);
+        saveState();
+        renderBanco();
+        renderClients();
+        renderBackupStats();
+        showToast('Ordine eliminato');
+      });
+    });
+  }
+
+  function renderClients() {
+    const q = normName(document.getElementById('clientsSearchInput').value);
+    const list = document.getElementById('clientsList');
+
+    const sorted = [...state.clients].sort((a, b) => {
+      if (a.id === BANCO_CLIENT_ID) return -1;
+      if (b.id === BANCO_CLIENT_ID) return 1;
+      return a.name.localeCompare(b.name, 'it');
+    }).filter(c => {
+      if (!q) return true;
+      return normName(c.name + ' ' + (c.phone || '') + ' ' + (c.notes || '')).includes(q);
+    });
+
+    list.innerHTML = sorted.map(c => {
+      const cOrders = state.orders.filter(o => o.clientId === c.id);
+      const count = cOrders.length;
+      const totalSpent = cOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const avgSpent = count > 0 ? totalSpent / count : 0;
+
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div style="font-weight:700;font-size:1rem;">${escapeHtml(c.name)}</div>
+              ${c.phone ? `<div class="muted">📞 ${escapeHtml(c.phone)}</div>` : ''}
+              ${c.notes ? `<div class="muted" style="margin-top:2px;">${escapeHtml(c.notes)}</div>` : ''}
+            </div>
+            ${c.id !== BANCO_CLIENT_ID ? `<button type="button" class="btn btn-danger btn-sm" data-del-client="${c.id}">Elimina</button>` : '<span class="badge">Base</span>'}
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-val">${count}</div>
+              <div class="stat-lbl">Ordini</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${formatEuro(totalSpent)}</div>
+              <div class="stat-lbl">Spesa totale</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${formatEuro(avgSpent)}</div>
+              <div class="stat-lbl">Spesa media</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('[data-del-client]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.delClient;
+        const ordCount = state.orders.filter(o => o.clientId === cid).length;
+        const msg = ordCount > 0
+          ? `Questo cliente ha ${ordCount} ordini: verranno spostati su "Cliente Banco". Procedere?`
+          : 'Eliminare questo cliente?';
+        if (!confirm(msg)) return;
+        state.orders.forEach(o => { if (o.clientId === cid) o.clientId = BANCO_CLIENT_ID; });
+        state.clients = state.clients.filter(c => c.id !== cid);
+        saveState();
+        renderClientSelect();
+        renderClients();
+        renderBanco();
+        showToast('Cliente eliminato');
+      });
+    });
+  }
+
+  function renderBackupStats() {
+    const totClients = state.clients.length;
+    const totOrders = state.orders.length;
+    const totSales = state.orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    document.getElementById('summaryStats').innerHTML = `
+      <div class="stat-box"><div class="stat-val">${totClients}</div><div class="stat-lbl">Clienti</div></div>
+      <div class="stat-box"><div class="stat-val">${totOrders}</div><div class="stat-lbl">Ordini</div></div>
+      <div class="stat-box"><div class="stat-val">${formatEuro(totSales)}</div><div class="stat-lbl">Totale</div></div>
+    `;
+    const cl = document.getElementById('closuresList');
+    if (state.closures.length === 0) {
+      cl.innerHTML = `<p class="muted" style="margin:0;">Nessuna chiusura cassa registrata.</p>`;
+    } else {
+      cl.innerHTML = [...state.closures].reverse().slice(0, 10).map(x => `
+        <div class="item-row" style="justify-content:space-between;">
+          <span><strong>${escapeHtml(x.date)}</strong> (${x.ordersCount} ordini)</span>
+          <span class="badge">${formatEuro(x.total)}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  function updateHeaderStats() {
+    document.getElementById('headerStats').textContent = `${state.orders.length} ordini`;
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-view').forEach(sec => sec.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    if (tabName === 'banco') renderBanco();
+    if (tabName === 'clients') renderClients();
+    if (tabName === 'backup') renderBackupStats();
+    if (tabName === 'new') renderClientSelect();
+  }
+
+  function resetParserForm() {
+    editingOrderId = null;
+    previewItems = [];
+    previewContext = '';
+    document.getElementById('parserFormTitle').textContent = 'Nuovo ordine dal messaggio';
+    document.getElementById('editOrderBanner').style.display = 'none';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+    document.getElementById('rawMessageInput').value = '';
+    document.getElementById('orderDateInput').value = '';
+    document.getElementById('previewOrderNote').value = '';
+    renderPreview();
+  }
+
+  /* ================= EVENTS ================= */
+  document.querySelectorAll('.nav button').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('extractBtn').addEventListener('click', () => {
+    const raw = document.getElementById('rawMessageInput').value.trim();
+    if (!raw) {
+      showToast('Incolla prima un messaggio');
+      return;
+    }
+    const res = parseOrderText(raw);
+    previewItems = res.items;
+    previewContext = res.context;
+    renderPreview();
+    showToast(`Estratte ${previewItems.length} righe`);
+  });
+
+  document.getElementById('clearParserBtn').addEventListener('click', resetParserForm);
+  document.getElementById('cancelEditBtn').addEventListener('click', () => {
+    resetParserForm();
+    showToast('Modifica annullata');
+  });
+
+  document.getElementById('addPreviewRowBtn').addEventListener('click', () => {
+    previewItems.push({ id: uid('i'), qty: '1', name: '', note: '', status: 'pending', needsCheck: false });
+    renderPreview();
+  });
+
+  document.getElementById('saveOrderBtn').addEventListener('click', () => {
+    const cleanItems = previewItems.filter(it => it.name && it.name.trim());
+    if (cleanItems.length === 0) {
+      showToast('Nessun prodotto valido da salvare');
+      return;
+    }
+    const clientId = document.getElementById('orderClientSelect').value || BANCO_CLIENT_ID;
+    const dateLabel = document.getElementById('orderDateInput').value.trim();
+    const rawText = document.getElementById('rawMessageInput').value;
+    const note = document.getElementById('previewOrderNote').value.trim();
+
+    if (editingOrderId) {
+      const existing = state.orders.find(o => o.id === editingOrderId);
+      if (existing) {
+        existing.clientId = clientId;
+        existing.dateLabel = dateLabel;
+        existing.rawText = rawText;
+        existing.context = previewContext;
+        existing.note = note;
+        existing.items = cleanItems;
+        existing.updatedAt = Date.now();
+        saveState();
+        resetParserForm();
+        switchTab('banco');
+        showToast('Ordine aggiornato in Banco');
+        return;
+      }
+    }
+
+    state.orders.push({
+      id: uid('o'),
+      clientId,
+      dateLabel,
+      rawText,
+      context: previewContext,
+      note,
+      total: '',
+      items: cleanItems,
+      createdAt: Date.now()
+    });
+    saveState();
+    resetParserForm();
+    switchTab('banco');
+    showToast('Ordine salvato in Banco');
+  });
+
+  document.getElementById('bancoSearchInput').addEventListener('input', renderBanco);
+  document.getElementById('bancoFilterSelect').addEventListener('change', renderBanco);
+  document.getElementById('clientsSearchInput').addEventListener('input', renderClients);
+
+  // Controllo anti-duplicato in tempo reale
+  function updateDupWarning() {
+    const name = document.getElementById('newClientName').value.trim();
+    const phone = document.getElementById('newClientPhone').value.trim();
+    const box = document.getElementById('dupWarningBox');
+    if (!name && !phone) {
+      box.style.display = 'none';
+      return;
+    }
+    const dup = findDuplicateClient(name, phone);
+    if (dup) {
+      box.style.display = 'block';
+      box.innerHTML = `⚠️ Possibile duplicato: esiste già <strong>${escapeHtml(dup.client.name)}</strong> (${dup.reason}). Controlla prima di salvare.`;
+    } else {
+      box.style.display = 'none';
+    }
+  }
+  document.getElementById('newClientName').addEventListener('input', updateDupWarning);
+  document.getElementById('newClientPhone').addEventListener('input', updateDupWarning);
+
+  document.getElementById('addClientBtn').addEventListener('click', () => {
+    const name = document.getElementById('newClientName').value.trim();
+    const phone = document.getElementById('newClientPhone').value.trim();
+    const notes = document.getElementById('newClientNotes').value.trim();
+    if (!name) {
+      showToast('Inserisci il nome del cliente');
+      return;
+    }
+    const dup = findDuplicateClient(name, phone);
+    if (dup) {
+      const ok = confirm(`Possibile duplicato: "${dup.client.name}" (${dup.reason}). Vuoi comunque creare una nuova scheda?`);
+      if (!ok) return;
+    }
+    state.clients.push({ id: uid('c'), name, phone, notes });
+    saveState();
+    document.getElementById('newClientName').value = '';
+    document.getElementById('newClientPhone').value = '';
+    document.getElementById('newClientNotes').value = '';
+    document.getElementById('dupWarningBox').style.display = 'none';
+    renderClientSelect();
+    renderClients();
+    showToast('Cliente salvato');
+  });
+
+  // Modale Unione Clienti
+  document.getElementById('openMergeClientsBtn').addEventListener('click', () => {
+    const nonBanco = state.clients.filter(c => c.id !== BANCO_CLIENT_ID)
+      .sort((a, b) => a.name.localeCompare(b.name, 'it'));
+    if (nonBanco.length < 2) {
+      showToast('Servono almeno 2 clienti per unire');
+      return;
+    }
+    const opts = nonBanco.map(c => `<option value="${c.id}">${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>`).join('');
+    document.getElementById('mergePrimarySelect').innerHTML = opts;
+    document.getElementById('mergeDuplicateSelect').innerHTML = opts;
+    document.getElementById('mergeDuplicateSelect').selectedIndex = 1;
+    document.getElementById('mergeClientsModal').classList.add('open');
+  });
+
+  document.getElementById('closeMergeClientsBtn').addEventListener('click', () => {
+    document.getElementById('mergeClientsModal').classList.remove('open');
+  });
+
+  document.getElementById('confirmMergeClientsBtn').addEventListener('click', () => {
+    const primaryId = document.getElementById('mergePrimarySelect').value;
+    const dupId = document.getElementById('mergeDuplicateSelect').value;
+    if (!primaryId || !dupId || primaryId === dupId) {
+      showToast('Seleziona due clienti diversi');
+      return;
+    }
+    const primary = state.clients.find(c => c.id === primaryId);
+    const dup = state.clients.find(c => c.id === dupId);
+    if (!primary || !dup) return;
+
+    let moved = 0;
+    state.orders.forEach(o => {
+      if (o.clientId === dupId) {
+        o.clientId = primaryId;
+        moved++;
+      }
+    });
+    if (!primary.phone && dup.phone) primary.phone = dup.phone;
+    if (dup.notes) {
+      primary.notes = primary.notes ? (primary.notes + ' · ' + dup.notes) : dup.notes;
+    }
+    state.clients = state.clients.filter(c => c.id !== dupId);
+    saveState();
+    document.getElementById('mergeClientsModal').classList.remove('open');
+    renderClientSelect();
+    renderClients();
+    renderBanco();
+    showToast(`Uniti! ${moved} ordini spostati su ${primary.name}`);
+  });
+
+  // Export JSON
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ortopick-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Backup JSON esportato');
+  });
+
+  // Merge JSON sicuro
+  document.getElementById('importJsonInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const incoming = JSON.parse(String(reader.result));
+        if (!incoming || !Array.isArray(incoming.clients) || !Array.isArray(incoming.orders)) {
+          throw new Error('Formato non valido');
+        }
+        let addedClients = 0, addedOrders = 0, updatedOrders = 0, addedClosures = 0;
+        const possibleDuplicates = [];
+
+        // 1. Merge clienti per ID + segnalazione duplicati
+        const clientMap = new Map(state.clients.map(c => [c.id, c]));
+        for (const ic of incoming.clients) {
+          if (!ic || !ic.id) continue;
+          if (!clientMap.has(ic.id)) {
+            const dup = findDuplicateClient(ic.name, ic.phone);
+            if (dup) {
+              possibleDuplicates.push(`${ic.name} ↔ ${dup.client.name} (${dup.reason})`);
+            }
+            state.clients.push(ic);
+            clientMap.set(ic.id, ic);
+            addedClients++;
+          }
+        }
+
+        // 2. Merge ordini per ID (vince quello con più voci gestite o importo compilato)
+        const orderScore = (o) => {
+          const handled = (o.items || []).filter(i => i.status === 'done' || i.status === 'missing').length;
+          const hasTotal = o.total !== '' && o.total != null && Number(o.total) > 0 ? 10 : 0;
+          return handled + hasTotal;
+        };
+        const orderMap = new Map(state.orders.map(o => [o.id, o]));
+        for (const io of incoming.orders) {
+          if (!io || !io.id) continue;
+          if (!orderMap.has(io.id)) {
+            state.orders.push(io);
+            orderMap.set(io.id, io);
+            addedOrders++;
+          } else {
+            const curr = orderMap.get(io.id);
+            if (orderScore(io) > orderScore(curr)) {
+              const idx = state.orders.findIndex(x => x.id === io.id);
+              state.orders[idx] = io;
+              orderMap.set(io.id, io);
+              updatedOrders++;
+            }
+          }
+        }
+
+        // 3. Merge chiusure cassa per ID
+        const closureIds = new Set(state.closures.map(x => x.id));
+        if (Array.isArray(incoming.closures)) {
+          for (const cl of incoming.closures) {
+            if (cl && cl.id && !closureIds.has(cl.id)) {
+              state.closures.push(cl);
+              closureIds.add(cl.id);
+              addedClosures++;
+            }
+          }
+        }
+
+        saveState();
+        renderClientSelect();
+        renderBanco();
+        renderClients();
+        renderBackupStats();
+
+        const report = document.getElementById('mergeReportBox');
+        report.innerHTML = `
+          <div class="alert-box alert-ok">
+            <strong>Merge completato!</strong><br>
+            +${addedClients} clienti · +${addedOrders} nuovi ordini · ${updatedOrders} ordini aggiornati · +${addedClosures} chiusure cassa.
+          </div>
+          ${possibleDuplicates.length ? `
+            <div class="alert-box alert-warn">
+              <strong>Possibili clienti duplicati rilevati (${possibleDuplicates.length}):</strong><br>
+              ${possibleDuplicates.map(d => '• ' + escapeHtml(d)).join('<br>')}<br>
+              Usa <strong>Unisci clienti</strong> nella tab Clienti per consolidarli.
+            </div>
+          ` : ''}
+        `;
+        showToast('Merge JSON completato');
+      } catch (err) {
+        showToast('Errore nel file JSON');
+      } finally {
+        e.target.value = ''; // Reset campo file
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('closeCashBtn').addEventListener('click', () => {
+    const today = new Date().toLocaleDateString('it-IT');
+    const total = state.orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    state.closures.push({
+      id: uid('cl'),
+      date: today,
+      ordersCount: state.orders.length,
+      total
+    });
+    saveState();
+    renderBackupStats();
+    showToast('Chiusura cassa registrata');
+  });
+
+  // Init
+  renderClientSelect();
+  updateHeaderStats();
+  renderBackupStats();
+})();
+</script>
+</body>
+</html>
