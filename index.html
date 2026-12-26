@@ -3,30 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OrtoPick V2</title>
-  <meta name="theme-color" content="#15803d" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>FreshPick · Freschi & Sfusi</title>
+  <meta name="theme-color" content="#2e7d32" />
   <style>
     :root {
-      --bg: #f4f6f4;
-      --surface: #ffffff;
-      --text: #162119;
-      --muted: #5a6b5e;
-      --border: #d8e1d9;
-      --primary: #15803d;
-      --primary-dark: #166534;
-      --primary-soft: #e8f5ec;
+      --bg: #edf5ef;
+      --card: #ffffff;
+      --text: #1b2e20;
+      --muted: #617566;
+      --border: #dce7de;
+      --green: #2e7d32;
+      --green-dark: #1f5e24;
+      --green-soft: #e6f4ea;
+      --amber: #d97706;
       --danger: #dc2626;
       --danger-soft: #fee2e2;
-      --warn: #b45309;
       --warn-soft: #fef3c7;
       --blue: #1d4ed8;
       --blue-soft: #dbeafe;
-      --radius: 14px;
-      --shadow: 0 2px 8px rgba(20, 40, 25, 0.06);
+      --radius: 18px;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
@@ -35,352 +31,183 @@
       color: var(--text);
       padding-bottom: 84px;
     }
-
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--primary);
+      z-index: 25;
+      background: var(--green);
       color: #fff;
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: -0.01em;
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #fff; color: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 1.15rem; font-weight: 800;
     }
-    header .sub {
-      font-size: 0.72rem;
-      opacity: 0.9;
+    .brand-title { font-size: 1.15rem; font-weight: 800; line-height: 1.05; }
+    .brand-sub { font-size: 0.72rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill-install {
+      background: rgba(255,255,255,0.94);
+      color: var(--text);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-pending {
+      background: var(--amber);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
+    .container { max-width: 760px; margin: 0 auto; padding: 12px; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 16px;
       margin-bottom: 12px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 2px 10px rgba(24, 56, 32, 0.05);
     }
-
-    .card h2, .card h3 {
-      margin: 0 0 10px 0;
-      font-size: 1rem;
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
+    .step-left { display: flex; align-items: center; gap: 10px; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--green); color: #fff;
+      font-size: 0.85rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
     }
+    .step-title { font-size: 0.92rem; font-weight: 800; letter-spacing: 0.03em; color: #243829; }
 
-    input[type="text"],
-    input[type="number"],
-    input[type="tel"],
-    input[type="search"],
-    select,
-    textarea {
+    label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    input[type="text"], input[type="number"], input[type="tel"], input[type="search"], input[type="date"], select, textarea {
       width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
+      border: 1.5px solid #cfd9d1;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.96rem;
       color: var(--text);
       background: #fff;
       font-family: inherit;
     }
-    textarea { min-height: 120px; resize: vertical; line-height: 1.4; }
+    textarea { min-height: 145px; resize: vertical; line-height: 1.45; }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.14);
     }
 
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .row > * { flex: 1 1 140px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row > * { flex: 1 1 130px; }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s, transform 0.05s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1.5px solid transparent; border-radius: 12px;
+      padding: 11px 14px; font-size: 0.94rem; font-weight: 700;
+      cursor: pointer; transition: transform 0.05s;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #e8eee9; color: var(--text); }
+    .btn-green { background: var(--green-dark); color: #fff; }
+    .btn-soft-green { background: var(--green-soft); color: var(--green-dark); border-color: #bfe0c7; }
+    .btn-outline { background: #fff; color: var(--text); border-color: #cfd9d1; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
-    .btn-warn { background: var(--warn-soft); color: var(--warn); }
     .btn-blue { background: var(--blue-soft); color: var(--blue); }
-    .btn-sm { padding: 7px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 10px; }
     .btn-block { width: 100%; }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--green-soft); color: var(--green-dark); }
+    .badge-warn { background: var(--warn-soft); color: #92400e; }
     .badge-danger { background: var(--danger-soft); color: var(--danger); }
-    .badge-blue { background: var(--blue-soft); color: var(--blue); }
 
-    .item-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 8px;
-      border-bottom: 1px solid #eef2ef;
-    }
+    .item-row { display: flex; align-items: center; gap: 8px; padding: 9px 6px; border-bottom: 1px solid #edf2ee; }
     .item-row:last-child { border-bottom: none; }
-    .item-row.status-done .item-text {
-      text-decoration: line-through;
-      color: #6b7b6e;
-    }
-    .item-row.status-missing .item-text {
-      text-decoration: line-through;
-      color: var(--danger);
-    }
+    .item-row.status-done .item-text { text-decoration: line-through; color: #748578; }
+    .item-row.status-missing .item-text { text-decoration: line-through; color: var(--danger); }
     .item-check-btn, .item-miss-btn {
-      width: 34px;
-      height: 34px;
-      min-width: 34px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 34px; height: 34px; min-width: 34px; border-radius: 9px;
+      border: 1.5px solid #cfd9d1; background: #fff; font-size: 1rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
-    .item-check-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .item-miss-btn.active {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #fff;
-    }
-    .item-text {
-      flex: 1;
-      min-width: 0;
-    }
-    .item-main {
-      font-size: 0.94rem;
-      font-weight: 600;
-      word-break: break-word;
-    }
-    .item-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .item-check-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+    .item-miss-btn.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .item-text { flex: 1; min-width: 0; }
+    .item-main { font-size: 0.94rem; font-weight: 700; word-break: break-word; }
+    .item-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-    .order-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .order-title {
-      font-weight: 700;
-      font-size: 1rem;
-    }
-    .order-context {
-      font-size: 0.8rem;
-      color: var(--blue);
-      background: var(--blue-soft);
-      padding: 4px 8px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-    }
-    .order-footer {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #eef2ef;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .order-footer-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .order-total-input {
-      max-width: 135px;
-      font-weight: 700;
-    }
-    .order-note-input {
-      flex: 1 1 180px;
-      font-size: 0.86rem;
-    }
+    .order-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .order-title { font-weight: 800; font-size: 1rem; }
+    .order-context { font-size: 0.8rem; color: var(--blue); background: var(--blue-soft); padding: 5px 9px; border-radius: 9px; margin-bottom: 8px; }
+    .order-footer { margin-top: 10px; padding-top: 10px; border-top: 1px solid #edf2ee; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 8px 0;
-    }
-    .stat-box {
-      background: #f4f7f4;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-    .stat-val {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
-    .stat-lbl {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+    .stat-box { background: #f3f8f4; border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; }
+    .stat-val { font-size: 1rem; font-weight: 800; color: var(--green-dark); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); }
 
-    .alert-box {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      margin-bottom: 10px;
-      border: 1px solid transparent;
-    }
-    .alert-warn {
-      background: var(--warn-soft);
-      color: #78350f;
-      border-color: #fcd34d;
-    }
-    .alert-ok {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border-color: #86efac;
-    }
+    .alert-box { padding: 10px 12px; border-radius: 12px; font-size: 0.84rem; margin-bottom: 10px; }
+    .alert-warn { background: var(--warn-soft); color: #78350f; border: 1px solid #fcd34d; }
+    .alert-ok { background: var(--green-soft); color: var(--green-dark); border: 1px solid #86efac; }
 
-    .preview-list {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .preview-item {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      padding: 7px 8px;
-      border-bottom: 1px solid #eef2ef;
-      background: #fff;
-    }
+    .preview-list { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 8px; }
+    .preview-item { display: flex; gap: 6px; align-items: center; padding: 7px 8px; border-bottom: 1px solid #edf2ee; }
     .preview-item:last-child { border-bottom: none; }
     .preview-qty { width: 88px; }
     .preview-name { flex: 1; }
-    .preview-note { width: 130px; font-size: 0.82rem; }
+    .preview-note { width: 125px; font-size: 0.82rem; }
 
     .nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 30;
+      position: fixed; bottom: 0; left: 0; right: 0; height: 66px;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30;
     }
     .nav button {
-      border: none;
-      background: none;
-      color: var(--muted);
-      font-size: 0.75rem;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
+      border: none; background: none; color: var(--muted);
+      font-size: 0.78rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       cursor: pointer;
     }
-    .nav button.active {
-      color: var(--primary);
-      background: #f2f9f4;
-    }
-    .nav .icon { font-size: 1.2rem; line-height: 1; }
+    .nav button.active { color: var(--green-dark); background: var(--green-soft); }
+    .nav .icon { font-size: 1.25rem; line-height: 1; }
 
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 20, 12, 0.48);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      display: none; position: fixed; inset: 0; background: rgba(12, 26, 16, 0.5);
+      z-index: 50; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff;
-      border-radius: 16px;
-      max-width: 480px;
-      width: 100%;
-      padding: 16px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
-      max-height: 90vh;
-      overflow-y: auto;
+      background: #fff; border-radius: 18px; max-width: 480px; width: 100%;
+      padding: 16px; max-height: 90vh; overflow-y: auto;
     }
     .toast {
-      position: fixed;
-      bottom: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #162119;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      z-index: 60;
-      display: none;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: #1b2e20; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 700; z-index: 60; display: none;
     }
     .muted { color: var(--muted); font-size: 0.84rem; }
   </style>
@@ -388,59 +215,80 @@
 <body>
 
 <header>
-  <div>
-    <h1>OrtoPick V2</h1>
-    <div class="sub">Parser ordini · Banco · Clienti · Merge sicuro</div>
+  <div class="brand">
+    <div class="logo-circle">🍃</div>
+    <div style="min-width:0;">
+      <div class="brand-title">FreshPick</div>
+      <div class="brand-sub">Freschi &amp; Sfusi · Ordini</div>
+    </div>
   </div>
-  <div id="headerStats" class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">0 ordini</div>
+  <div class="header-actions">
+    <button type="button" id="installHintBtn" class="pill-install">📲 Installa App</button>
+    <button type="button" id="pendingBadgeBtn" class="pill-pending">0 da preparare</button>
+  </div>
 </header>
 
 <main class="container">
 
-  <!-- TAB 1: NUOVO / PARSER -->
+  <!-- TAB 1: NUOVO -->
   <section id="tab-new" class="tab-view active">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <h2 style="margin:0;" id="parserFormTitle">Nuovo ordine dal messaggio</h2>
-        <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-sm" style="display:none;">Annulla modifica</button>
+      <div class="step-head">
+        <div class="step-left">
+          <div class="step-num">1</div>
+          <div class="step-title">CLIENTE</div>
+        </div>
+        <button type="button" id="quickNewClientBtn" class="btn btn-soft-green btn-sm">+ Nuovo Cliente</button>
+      </div>
+      <label for="clientFilterInput">Cerca cliente</label>
+      <input type="search" id="clientFilterInput" placeholder="Scrivi per filtrare..." style="margin-bottom:10px;" />
+      <label for="orderClientSelect">Seleziona cliente</label>
+      <select id="orderClientSelect"></select>
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <div class="step-left">
+          <div class="step-num">2</div>
+          <div class="step-title">DATA &amp; NOTE</div>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <div style="flex:2 1 180px;">
+          <input type="date" id="orderDateInput" />
+        </div>
+        <button type="button" id="dateTodayBtn" class="btn btn-outline" style="flex:0 0 auto;">Oggi</button>
+        <button type="button" id="dateTomorrowBtn" class="btn btn-outline" style="flex:0 0 auto;">Domani</button>
+      </div>
+      <input type="text" id="previewOrderNote" placeholder="Note generali ordine (opzionale)" />
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <div class="step-left">
+          <div class="step-num">3</div>
+          <div class="step-title">MESSAGGIO WHATSAPP</div>
+        </div>
+        <button type="button" id="sampleTextBtn" class="btn btn-outline btn-sm">Testo Esempio</button>
       </div>
 
       <div id="editOrderBanner" class="alert-box alert-warn" style="display:none;">
-        Stai modificando un ordine già presente in <strong>Banco</strong>. Quando salvi, l'ordine esistente verrà aggiornato.
+        Stai modificando un ordine dal Banco.
+        <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm" style="margin-left:8px;">Annulla</button>
       </div>
 
-      <div class="row" style="margin-bottom:10px;">
-        <div>
-          <label for="orderClientSelect">Cliente</label>
-          <select id="orderClientSelect"></select>
-        </div>
-        <div>
-          <label for="orderDateInput">Data consegna / riferimento</label>
-          <input type="text" id="orderDateInput" placeholder="Es. oggi, martedì, domani" />
-        </div>
+      <textarea id="rawMessageInput" placeholder="Es. N. 6 clementine&#10;Mezzo chilo di noci&#10;2 minestroni&#10;• mele_ ½ kg. di ciascuna tip."></textarea>
+
+      <div class="row" style="margin-top:12px;">
+        <button type="button" id="extractBtn" class="btn btn-green" style="flex:2 1 180px;">⚡ Estrai Prodotti</button>
+        <button type="button" id="addPreviewRowBtn" class="btn btn-outline" style="flex:1 1 100px;">+ Riga</button>
       </div>
 
-      <label for="rawMessageInput">Messaggio WhatsApp / testo in flusso continuo</label>
-      <textarea id="rawMessageInput" placeholder="Incolla qui l'ordine (es. 1 cavolo cappuccio bianco e 1 rosso, 1 e 1/2 kg spinaci, patate 2 kili, broccoli 1 k, rucola...)"></textarea>
-
-      <div class="row" style="margin-top:10px;">
-        <button type="button" id="extractBtn" class="btn btn-primary">Estrai prodotti</button>
-        <button type="button" id="clearParserBtn" class="btn btn-secondary">Pulisci</button>
+      <div id="previewCard" style="display:none;margin-top:12px;">
+        <div id="previewContextBox" class="order-context" style="display:none;"></div>
+        <div id="previewList" class="preview-list"></div>
+        <button type="button" id="saveOrderBtn" class="btn btn-green btn-block" style="margin-top:10px;">Salva in Banco</button>
       </div>
-    </div>
-
-    <div id="previewCard" class="card" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <h3 style="margin:0;">Anteprima righe estratte</h3>
-        <button type="button" id="addPreviewRowBtn" class="btn btn-secondary btn-sm">+ Riga</button>
-      </div>
-      <div id="previewContextBox" class="order-context" style="display:none;margin-top:8px;"></div>
-      <div id="previewList" class="preview-list"></div>
-      <div style="margin-top:10px;">
-        <label for="previewOrderNote">Nota ordine (opzionale)</label>
-        <input type="text" id="previewOrderNote" placeholder="Es. per Ivana domani, tutto fresco..." />
-      </div>
-      <button type="button" id="saveOrderBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Salva in Banco</button>
     </div>
   </section>
 
@@ -448,12 +296,10 @@
   <section id="tab-banco" class="tab-view">
     <div class="card">
       <div class="row">
-        <div>
-          <input type="search" id="bancoSearchInput" placeholder="Cerca cliente, prodotto o nota..." />
-        </div>
-        <select id="bancoFilterSelect" style="max-width:170px;">
-          <option value="all">Tutti gli ordini</option>
-          <option value="open">Da completare</option>
+        <input type="search" id="bancoSearchInput" placeholder="Cerca cliente, prodotto o nota..." />
+        <select id="bancoFilterSelect" style="max-width:165px;">
+          <option value="all">Tutti</option>
+          <option value="open">Da preparare</option>
           <option value="done">Completati</option>
           <option value="missing">Con mancanti</option>
         </select>
@@ -462,120 +308,85 @@
     <div id="bancoList"></div>
   </section>
 
-  <!-- TAB TOTALI PRODOTTI -->
+  <!-- TAB 3: TOTALE (PRODOTTI + BACKUP/MERGE) -->
   <section id="tab-totals" class="tab-view">
     <div class="card">
-      <h2>Totali prodotti per giorno</h2>
       <div class="row">
         <div>
           <label for="totalsDateFilter">Giorno / riferimento</label>
-          <select id="totalsDateFilter">
-            <option value="__all__">Tutti i giorni</option>
-          </select>
+          <select id="totalsDateFilter"><option value="__all__">Tutti i giorni</option></select>
         </div>
         <div>
           <label for="totalsSearchInput">Cerca prodotto</label>
-          <input type="search" id="totalsSearchInput" placeholder="Es. mele, carote, spinaci..." />
+          <input type="search" id="totalsSearchInput" placeholder="Es. mele, carote..." />
         </div>
       </div>
-      <div class="row" style="margin-top:8px;">
-        <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:500;">
-          <input type="checkbox" id="totalsOnlyPending" style="width:auto;" />
-          Mostra solo prodotti ancora da pesare (escludi spuntati e mancanti)
-        </label>
-      </div>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer;font-weight:600;">
+        <input type="checkbox" id="totalsOnlyPending" style="width:auto;" />
+        Solo ancora da pesare
+      </label>
     </div>
     <div id="totalsSummary" class="card" style="padding:10px 14px;"></div>
     <div id="totalsList"></div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px 0;">Backup &amp; Merge JSON sicuro</h3>
+      <div class="row" style="margin-bottom:8px;">
+        <button type="button" id="exportJsonBtn" class="btn btn-green btn-sm">Esporta JSON</button>
+        <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+          Merge JSON sicuro
+          <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" />
+        </label>
+      </div>
+      <div id="mergeReportBox"></div>
+      <div id="summaryStats" class="stats-grid"></div>
+      <button type="button" id="closeCashBtn" class="btn btn-soft-green btn-block btn-sm" style="margin-top:6px;">Registra chiusura cassa di oggi</button>
+      <div id="closuresList" style="margin-top:8px;"></div>
+    </div>
   </section>
 
-  <!-- TAB 3: CLIENTI -->
+  <!-- TAB 4: CLIENTI -->
   <section id="tab-clients" class="tab-view">
     <div class="card">
-      <h2>Aggiungi cliente</h2>
+      <div class="step-head">
+        <div class="step-title">Nuovo cliente</div>
+        <button type="button" id="openMergeClientsBtn" class="btn btn-blue btn-sm">Unisci clienti</button>
+      </div>
       <div class="row">
-        <div>
-          <label for="newClientName">Nome e cognome</label>
-          <input type="text" id="newClientName" placeholder="Es. Mario Rossi" />
-        </div>
-        <div>
-          <label for="newClientPhone">Telefono</label>
-          <input type="tel" id="newClientPhone" placeholder="Es. 3331234567" />
-        </div>
+        <input type="text" id="newClientName" placeholder="Nome e cognome" />
+        <input type="tel" id="newClientPhone" placeholder="Telefono" />
       </div>
-      <div style="margin-top:8px;">
-        <label for="newClientNotes">Note</label>
-        <input type="text" id="newClientNotes" placeholder="Es. consegna pomeriggio, preferisce mele Fuji" />
-      </div>
-      <div id="dupWarningBox" class="alert-box alert-warn" style="display:none;margin-top:10px;"></div>
-      <div class="row" style="margin-top:10px;">
-        <button type="button" id="addClientBtn" class="btn btn-primary">Salva cliente</button>
-        <button type="button" id="openMergeClientsBtn" class="btn btn-blue">Unisci clienti</button>
-      </div>
+      <input type="text" id="newClientNotes" placeholder="Note" style="margin-top:8px;" />
+      <div id="dupWarningBox" class="alert-box alert-warn" style="display:none;margin-top:8px;"></div>
+      <button type="button" id="addClientBtn" class="btn btn-green btn-block" style="margin-top:10px;">Salva cliente</button>
     </div>
-
     <div class="card">
-      <input type="search" id="clientsSearchInput" placeholder="Cerca cliente per nome o telefono..." />
+      <input type="search" id="clientsSearchInput" placeholder="Cerca cliente..." />
     </div>
     <div id="clientsList"></div>
-  </section>
-
-  <!-- TAB 4: BACKUP & MERGE -->
-  <section id="tab-backup" class="tab-view">
-    <div class="card">
-      <h2>Esporta backup JSON</h2>
-      <p class="muted" style="margin-top:0;">Salva una copia di clienti, ordini e chiusure cassa del tuo dispositivo.</p>
-      <button type="button" id="exportJsonBtn" class="btn btn-primary btn-block">Esporta JSON</button>
-    </div>
-
-    <div class="card">
-      <h2>Merge JSON sicuro</h2>
-      <p class="muted" style="margin-top:0;">
-        Unisce il file importato ai tuoi dati attuali senza cancellare nulla:
-        per gli ordini con lo stesso ID vince la versione con più voci gestite (spuntate/mancanti) o importo compilato.
-        I clienti duplicati (stesso telefono normalizzato o stesso nome senza telefono in conflitto) vengono rilevati e proposti per l'unione.
-      </p>
-      <input type="file" id="importJsonInput" accept="application/json,.json" />
-      <div id="mergeReportBox" style="margin-top:10px;"></div>
-    </div>
-
-    <div class="card">
-      <h2>Riepilogo rapido</h2>
-      <div id="summaryStats" class="stats-grid"></div>
-      <button type="button" id="closeCashBtn" class="btn btn-secondary btn-block" style="margin-top:8px;">Registra chiusura cassa di oggi</button>
-      <div id="closuresList" style="margin-top:10px;"></div>
-    </div>
   </section>
 
 </main>
 
 <nav class="nav">
-  <button type="button" data-tab="new" class="active"><span class="icon">📝</span>Nuovo</button>
+  <button type="button" data-tab="new" class="active"><span class="icon">+</span>Nuovo</button>
   <button type="button" data-tab="banco"><span class="icon">🧺</span>Banco</button>
-  <button type="button" data-tab="totals"><span class="icon">📊</span>Totali</button>
+  <button type="button" data-tab="totals"><span class="icon">📋</span>Totale</button>
   <button type="button" data-tab="clients"><span class="icon">👥</span>Clienti</button>
-  <button type="button" data-tab="backup"><span class="icon">🔄</span>Backup</button>
 </nav>
 
 <!-- MODAL UNIONE CLIENTI -->
 <div id="mergeClientsModal" class="modal-backdrop">
   <div class="modal">
     <h3 style="margin-top:0;">Unisci due clienti</h3>
-    <p class="muted" style="margin-top:0;">
-      Tutti gli ordini della scheda <strong>duplicata</strong> verranno spostati sulla scheda <strong>principale</strong>.
-      Telefono e note mancanti verranno completati automaticamente.
-    </p>
-    <div style="margin-bottom:10px;">
-      <label for="mergePrimarySelect">Cliente PRINCIPALE (da tenere)</label>
-      <select id="mergePrimarySelect"></select>
-    </div>
-    <div style="margin-bottom:12px;">
-      <label for="mergeDuplicateSelect">Cliente DUPLICATO (da rimuovere)</label>
-      <select id="mergeDuplicateSelect"></select>
-    </div>
+    <p class="muted">Gli ordini del duplicato passano sul principale; telefono e note mancanti vengono uniti.</p>
+    <label for="mergePrimarySelect">Principale (da tenere)</label>
+    <select id="mergePrimarySelect" style="margin-bottom:10px;"></select>
+    <label for="mergeDuplicateSelect">Duplicato (da rimuovere)</label>
+    <select id="mergeDuplicateSelect" style="margin-bottom:12px;"></select>
     <div class="row">
-      <button type="button" id="confirmMergeClientsBtn" class="btn btn-primary">Unisci ora</button>
-      <button type="button" id="closeMergeClientsBtn" class="btn btn-secondary">Annulla</button>
+      <button type="button" id="confirmMergeClientsBtn" class="btn btn-green">Unisci ora</button>
+      <button type="button" id="closeMergeClientsBtn" class="btn btn-outline">Annulla</button>
     </div>
   </div>
 </div>
@@ -584,6 +395,7 @@
 
 <script>
 (() => {
+
   const STORAGE_KEY = 'ortopick_v2_state';
   const BANCO_CLIENT_ID = 'c_banco';
 
@@ -1087,10 +899,10 @@
   }
 
 
-  /* ================= TOTALI PRODOTTI ================= */
+  let bancoMode = 'orders'; // 'orders' | 'totals'
+
   function parseQtyValue(qtyStr) {
     const s = String(qtyStr || '').trim().toLowerCase();
-    // Esempi: "1,5 kg", "500 g", "7 hg", "4-5", "2/3 coste", "2"
     const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
     if (m) {
       return {
@@ -1131,7 +943,6 @@
 
     const orders = state.orders.filter(o => chosenDay === '__all__' || getOrderDayKey(o) === chosenDay);
 
-    // Raggruppa per nome normalizzato prodotto
     const map = new Map();
     let totalRows = 0;
 
@@ -1146,9 +957,8 @@
         if (!map.has(pName)) {
           map.set(pName, {
             displayName: it.name.trim(),
-            units: new Map(), // unit -> sum
-            rawParts: [],     // quantità non sommabili (es. "4-5", "2/3 coste")
-            countOrders: 0,
+            units: new Map(),
+            rawParts: [],
             orderIds: new Set()
           });
         }
@@ -1159,7 +969,6 @@
         if (pq.exact) {
           let u = pq.unit || 'pz';
           let val = pq.num;
-          // Normalizza g e hg in kg per somma pulita
           if (u === 'g' || u === 'gr' || u === 'grammi' || u === 'grammo') {
             u = 'kg'; val = val / 1000;
           } else if (u === 'hg' || u === 'etto' || u === 'etti') {
@@ -1207,6 +1016,26 @@
         `;
       }).join('') +
       `</div>`;
+  }
+
+  function applyBancoMode() {
+    const ordersBtn = document.getElementById('bancoViewOrdersBtn');
+    const totalsBtn = document.getElementById('bancoViewTotalsBtn');
+    const listEl = document.getElementById('bancoList');
+    const totalsWrap = document.getElementById('bancoTotalsWrap');
+    if (bancoMode === 'totals') {
+      ordersBtn.className = 'btn btn-secondary btn-sm';
+      totalsBtn.className = 'btn btn-primary btn-sm';
+      listEl.style.display = 'none';
+      totalsWrap.style.display = 'block';
+      renderTotals();
+    } else {
+      ordersBtn.className = 'btn btn-primary btn-sm';
+      totalsBtn.className = 'btn btn-secondary btn-sm';
+      listEl.style.display = 'block';
+      totalsWrap.style.display = 'none';
+      renderBanco();
+    }
   }
 
   function renderClients() {
@@ -1305,8 +1134,7 @@
     document.querySelectorAll('.tab-view').forEach(sec => sec.classList.remove('active'));
     document.getElementById('tab-' + tabName).classList.add('active');
     document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-    if (tabName === 'banco') renderBanco();
-    if (tabName === 'totals') renderTotals();
+    if (tabName === 'banco') applyBancoMode();
     if (tabName === 'clients') renderClients();
     if (tabName === 'backup') renderBackupStats();
     if (tabName === 'new') renderClientSelect();
@@ -1403,6 +1231,8 @@
   document.getElementById('bancoSearchInput').addEventListener('input', renderBanco);
   document.getElementById('bancoFilterSelect').addEventListener('change', renderBanco);
   document.getElementById('clientsSearchInput').addEventListener('input', renderClients);
+  document.getElementById('bancoViewOrdersBtn').addEventListener('click', () => { bancoMode = 'orders'; applyBancoMode(); });
+  document.getElementById('bancoViewTotalsBtn').addEventListener('click', () => { bancoMode = 'totals'; applyBancoMode(); });
   document.getElementById('totalsDateFilter').addEventListener('change', renderTotals);
   document.getElementById('totalsSearchInput').addEventListener('input', renderTotals);
   document.getElementById('totalsOnlyPending').addEventListener('change', renderTotals);
@@ -1623,10 +1453,13 @@
   });
 
   // Init
+  (() => {
+    const d = new Date();
+    const iso = d.toISOString().slice(0,10);
+    const di = document.getElementById('orderDateInput');
+    if (di && !di.value) di.value = iso;
+  })();
   renderClientSelect();
   updateHeaderStats();
   renderBackupStats();
 })();
-</script>
-</body>
-</html>
