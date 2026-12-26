@@ -402,6 +402,17 @@
 <script>
 (() => {
 
+
+  const globalDateInput = document.getElementById('globalDateInput');
+  const orderDateInput = document.getElementById('orderDateInput');
+  const totalsDateFilter = document.getElementById('totalsDateFilter');
+  let globalDateFilterActive = false;
+
+  function toIsoDate(d) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
   const STORAGE_KEY = 'ortopick_v2_state';
   const BANCO_CLIENT_ID = 'c_banco';
 
@@ -1186,7 +1197,7 @@
     showToast(`Estratte ${previewItems.length} righe`);
   });
 
-  document.getElementById('clearParserBtn').addEventListener('click', resetParserForm);
+  document.getElementById('clearParserBtn')?.addEventListener('click', resetParserForm);
   document.getElementById('cancelEditBtn').addEventListener('click', () => {
     resetParserForm();
     showToast('Modifica annullata');
@@ -1493,6 +1504,55 @@
     showToast('Esempio caricato');
   });
 
+
+  function applyGlobalDate(iso, filterTotals = true) {
+    if (!iso) return;
+    if (globalDateInput) globalDateInput.value = iso;
+    if (orderDateInput) orderDateInput.value = iso;
+    if (filterTotals && totalsDateFilter) {
+      const exists = [...totalsDateFilter.options].some(opt => opt.value === iso);
+      if (exists) totalsDateFilter.value = iso;
+    }
+    if (document.getElementById('tab-banco')?.classList.contains('active')) renderBanco();
+    if (document.getElementById('tab-totals')?.classList.contains('active')) renderTotals();
+  }
+
+  if (globalDateInput) {
+    const todayIso = toIsoDate(new Date());
+    globalDateInput.value = todayIso;
+    if (orderDateInput && !orderDateInput.value) orderDateInput.value = todayIso;
+
+    globalDateInput.addEventListener('change', () => {
+      globalDateFilterActive = true;
+      applyGlobalDate(globalDateInput.value, true);
+      showToast('Data aggiornata: ' + globalDateInput.value);
+    });
+  }
+
+  orderDateInput?.addEventListener('change', () => {
+    if (orderDateInput.value) applyGlobalDate(orderDateInput.value, false);
+  });
+
+  document.getElementById('globalTodayBtn')?.addEventListener('click', () => {
+    globalDateFilterActive = true;
+    applyGlobalDate(toIsoDate(new Date()), true);
+    showToast('Filtro: Oggi');
+  });
+
+  document.getElementById('globalTomorrowBtn')?.addEventListener('click', () => {
+    globalDateFilterActive = true;
+    applyGlobalDate(toIsoDate(new Date(Date.now() + 86400000)), true);
+    showToast('Filtro: Domani');
+  });
+
+  document.getElementById('globalAllDatesBtn')?.addEventListener('click', () => {
+    globalDateFilterActive = false;
+    if (totalsDateFilter) totalsDateFilter.value = '__all__';
+    renderBanco();
+    renderTotals();
+    showToast('Mostrati tutti i giorni');
+  });
+
   // Init
   (() => {
     const d = new Date();
@@ -1504,3 +1564,6 @@
   updateHeaderStats();
   renderBackupStats();
 })();
+</script>
+</body>
+</html>
