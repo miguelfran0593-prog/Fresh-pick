@@ -261,12 +261,10 @@
         </div>
       </div>
       <label for="orderDateInput">Data di consegna</label>
-      <div class="row" style="margin-bottom:10px;">
-        <div style="flex:2 1 180px;">
-          <input type="date" id="orderDateInput" />
-        </div>
-        <button type="button" id="dateTodayBtn" class="btn btn-outline" style="flex:0 0 auto;">Oggi</button>
-        <button type="button" id="dateTomorrowBtn" class="btn btn-outline" style="flex:0 0 auto;">Domani</button>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:nowrap;">
+        <input type="date" id="orderDateInput" style="flex:1 1 auto;min-width:0;" />
+        <button type="button" id="dateTodayBtn" class="btn btn-outline" style="flex:0 0 auto;white-space:nowrap;padding:10px 12px;">Oggi</button>
+        <button type="button" id="dateTomorrowBtn" class="btn btn-outline" style="flex:0 0 auto;white-space:nowrap;padding:10px 12px;">Domani</button>
       </div>
       <input type="text" id="previewOrderNote" placeholder="Note generali ordine (opzionale)" />
     </div>
@@ -1035,15 +1033,19 @@
     const totalsBtn = document.getElementById('bancoViewTotalsBtn');
     const listEl = document.getElementById('bancoList');
     const totalsWrap = document.getElementById('bancoTotalsWrap');
+    if (!ordersBtn || !totalsBtn || !listEl || !totalsWrap) {
+      renderBanco();
+      return;
+    }
     if (bancoMode === 'totals') {
-      ordersBtn.className = 'btn btn-secondary btn-sm';
-      totalsBtn.className = 'btn btn-primary btn-sm';
+      ordersBtn.className = 'btn btn-outline btn-sm';
+      totalsBtn.className = 'btn btn-green btn-sm';
       listEl.style.display = 'none';
       totalsWrap.style.display = 'block';
       renderTotals();
     } else {
-      ordersBtn.className = 'btn btn-primary btn-sm';
-      totalsBtn.className = 'btn btn-secondary btn-sm';
+      ordersBtn.className = 'btn btn-green btn-sm';
+      totalsBtn.className = 'btn btn-outline btn-sm';
       listEl.style.display = 'block';
       totalsWrap.style.display = 'none';
       renderBanco();
@@ -1144,11 +1146,12 @@
 
   function switchTab(tabName) {
     document.querySelectorAll('.tab-view').forEach(sec => sec.classList.remove('active'));
-    document.getElementById('tab-' + tabName).classList.add('active');
+    const targetSec = document.getElementById('tab-' + tabName);
+    if (targetSec) targetSec.classList.add('active');
     document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-    if (tabName === 'banco') applyBancoMode();
+    if (tabName === 'banco') renderBanco();
+    if (tabName === 'totals') { renderTotals(); renderBackupStats(); }
     if (tabName === 'clients') renderClients();
-    if (tabName === 'backup') renderBackupStats();
     if (tabName === 'new') renderClientSelect();
   }
 
@@ -1243,8 +1246,8 @@
   document.getElementById('bancoSearchInput').addEventListener('input', renderBanco);
   document.getElementById('bancoFilterSelect').addEventListener('change', renderBanco);
   document.getElementById('clientsSearchInput').addEventListener('input', renderClients);
-  document.getElementById('bancoViewOrdersBtn').addEventListener('click', () => { bancoMode = 'orders'; applyBancoMode(); });
-  document.getElementById('bancoViewTotalsBtn').addEventListener('click', () => { bancoMode = 'totals'; applyBancoMode(); });
+  document.getElementById('bancoViewOrdersBtn')?.addEventListener('click', () => { bancoMode = 'orders'; applyBancoMode(); });
+  document.getElementById('bancoViewTotalsBtn')?.addEventListener('click', () => { bancoMode = 'totals'; applyBancoMode(); });
   document.getElementById('totalsDateFilter').addEventListener('change', renderTotals);
   document.getElementById('totalsSearchInput').addEventListener('input', renderTotals);
   document.getElementById('totalsOnlyPending').addEventListener('change', renderTotals);
@@ -1462,6 +1465,32 @@
     saveState();
     renderBackupStats();
     showToast('Chiusura cassa registrata');
+  });
+
+
+  document.getElementById('pendingBadgeBtn')?.addEventListener('click', () => switchTab('banco'));
+  document.getElementById('installHintBtn')?.addEventListener('click', () => showToast('Menu browser → Aggiungi a schermata Home'));
+  document.getElementById('quickNewClientBtn')?.addEventListener('click', () => switchTab('clients'));
+  document.getElementById('clientFilterInput')?.addEventListener('input', (e) => {
+    const q = normName(e.target.value);
+    const sel = document.getElementById('orderClientSelect');
+    const match = state.clients.find(c => normName(c.name + ' ' + (c.phone||'')).includes(q));
+    if (q && match) sel.value = match.id;
+  });
+  document.getElementById('dateTodayBtn')?.addEventListener('click', () => {
+    const iso = toIsoDate(new Date());
+    document.getElementById('orderDateInput').value = iso;
+    if (globalDateInput) globalDateInput.value = iso;
+  });
+  document.getElementById('dateTomorrowBtn')?.addEventListener('click', () => {
+    const iso = toIsoDate(new Date(Date.now() + 86400000));
+    document.getElementById('orderDateInput').value = iso;
+    if (globalDateInput) globalDateInput.value = iso;
+  });
+  document.getElementById('sampleTextBtn')?.addEventListener('click', () => {
+    document.getElementById('rawMessageInput').value =
+      'Per martedi: 1 cavolo cappuccio bianco e 1 rosso, 1 e 1/2 kg spinaci, broccoli (3 alberi), patate 2 kili, broccoli 1 k, rucola.';
+    showToast('Esempio caricato');
   });
 
   // Init
