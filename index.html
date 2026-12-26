@@ -227,6 +227,13 @@
     <button type="button" id="pendingBadgeBtn" class="pill-pending">0 da preparare</button>
   </div>
 </header>
+<div id="globalCalendarBar" style="background:#ffffff;border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:56px;z-index:20;">
+  <span style="font-size:0.82rem;font-weight:700;color:var(--green-dark);">📅 Calendario:</span>
+  <input type="date" id="globalDateInput" style="width:auto;flex:1 1 160px;padding:6px 10px;font-size:0.88rem;border-radius:10px;" />
+  <button type="button" id="globalTodayBtn" class="btn btn-outline btn-sm">Oggi</button>
+  <button type="button" id="globalTomorrowBtn" class="btn btn-outline btn-sm">Domani</button>
+  <button type="button" id="globalAllDatesBtn" class="btn btn-soft-green btn-sm">Tutti i giorni</button>
+</div>
 
 <main class="container">
 
@@ -253,6 +260,7 @@
           <div class="step-title">DATA &amp; NOTE</div>
         </div>
       </div>
+      <label for="orderDateInput">Data di consegna</label>
       <div class="row" style="margin-bottom:10px;">
         <div style="flex:2 1 180px;">
           <input type="date" id="orderDateInput" />
@@ -759,6 +767,10 @@
     const container = document.getElementById('bancoList');
 
     let orders = [...state.orders].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (typeof globalDateFilterActive !== 'undefined' && globalDateFilterActive && globalDateInput && globalDateInput.value) {
+      const targetDay = globalDateInput.value;
+      orders = orders.filter(o => (o.dateLabel || '').trim() === targetDay);
+    }
 
     orders = orders.filter(o => {
       const c = getClientById(o.clientId);
@@ -796,7 +808,7 @@
               <div class="muted">${o.dateLabel ? escapeHtml(o.dateLabel) + ' · ' : ''}${doneCount}/${o.items.length} pesati${missCount ? ` · <span style="color:var(--danger);font-weight:600;">${missCount} mancanti</span>` : ''}</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-              <button type="button" class="btn btn-blue btn-sm" data-send-parser="${o.id}" title="Riporta al parser per modificare">✏️ Parser</button>
+              <button type="button" class="btn btn-blue btn-sm" data-send-parser="${o.id}" title="Riporta al parser per modificare">✏️ Modifica</button>
               <button type="button" class="btn btn-danger btn-sm" data-del-order="${o.id}" title="Elimina ordine">🗑</button>
             </div>
           </div>
