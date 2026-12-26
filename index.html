@@ -324,7 +324,7 @@
       background: #fff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       z-index: 30;
     }
     .nav button {
@@ -462,6 +462,33 @@
     <div id="bancoList"></div>
   </section>
 
+  <!-- TAB TOTALI PRODOTTI -->
+  <section id="tab-totals" class="tab-view">
+    <div class="card">
+      <h2>Totali prodotti per giorno</h2>
+      <div class="row">
+        <div>
+          <label for="totalsDateFilter">Giorno / riferimento</label>
+          <select id="totalsDateFilter">
+            <option value="__all__">Tutti i giorni</option>
+          </select>
+        </div>
+        <div>
+          <label for="totalsSearchInput">Cerca prodotto</label>
+          <input type="search" id="totalsSearchInput" placeholder="Es. mele, carote, spinaci..." />
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:500;">
+          <input type="checkbox" id="totalsOnlyPending" style="width:auto;" />
+          Mostra solo prodotti ancora da pesare (escludi spuntati e mancanti)
+        </label>
+      </div>
+    </div>
+    <div id="totalsSummary" class="card" style="padding:10px 14px;"></div>
+    <div id="totalsList"></div>
+  </section>
+
   <!-- TAB 3: CLIENTI -->
   <section id="tab-clients" class="tab-view">
     <div class="card">
@@ -525,6 +552,7 @@
 <nav class="nav">
   <button type="button" data-tab="new" class="active"><span class="icon">📝</span>Nuovo</button>
   <button type="button" data-tab="banco"><span class="icon">🧺</span>Banco</button>
+  <button type="button" data-tab="totals"><span class="icon">📊</span>Totali</button>
   <button type="button" data-tab="clients"><span class="icon">👥</span>Clienti</button>
   <button type="button" data-tab="backup"><span class="icon">🔄</span>Backup</button>
 </nav>
@@ -1058,6 +1086,129 @@
     });
   }
 
+
+  /* ================= TOTALI PRODOTTI ================= */
+  function parseQtyValue(qtyStr) {
+    const s = String(qtyStr || '').trim().toLowerCase();
+    // Esempi: "1,5 kg", "500 g", "7 hg", "4-5", "2/3 coste", "2"
+    const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+    if (m) {
+      return {
+        num: parseFloat(m[1].replace(',', '.')),
+        unit: m[2].trim(),
+        exact: true
+      };
+    }
+    return { num: null, unit: s, exact: false };
+  }
+
+  function formatNumIt(n) {
+    return Number(n).toLocaleString('it-IT', { maximumFractionDigits: 2 });
+  }
+
+  function getOrderDayKey(o) {
+    if (o.dateLabel && o.dateLabel.trim()) return o.dateLabel.trim();
+    if (o.createdAt) {
+      return new Date(o.createdAt).toLocaleDateString('it-IT');
+    }
+    return 'Senza data';
+  }
+
+  function renderTotals() {
+    const sel = document.getElementById('totalsDateFilter');
+    const prevVal = sel.value || '__all__';
+    const daySet = new Set();
+    state.orders.forEach(o => daySet.add(getOrderDayKey(o)));
+    const days = [...daySet].sort((a, b) => a.localeCompare(b, 'it'));
+
+    sel.innerHTML = `<option value="__all__">Tutti i giorni</option>` +
+      days.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+    if (prevVal === '__all__' || days.includes(prevVal)) sel.value = prevVal;
+
+    const chosenDay = sel.value;
+    const q = normName(document.getElementById('totalsSearchInput').value);
+    const onlyPending = document.getElementById('totalsOnlyPending').checked;
+
+    const orders = state.orders.filter(o => chosenDay === '__all__' || getOrderDayKey(o) === chosenDay);
+
+    // Raggruppa per nome normalizzato prodotto
+    const map = new Map();
+    let totalRows = 0;
+
+    for (const o of orders) {
+      for (const it of (o.items || [])) {
+        if (onlyPending && (it.status === 'done' || it.status === 'missing')) continue;
+        const pName = normName(it.name);
+        if (!pName) continue;
+        if (q && !pName.includes(q)) continue;
+        totalRows++;
+
+        if (!map.has(pName)) {
+          map.set(pName, {
+            displayName: it.name.trim(),
+            units: new Map(), // unit -> sum
+            rawParts: [],     // quantità non sommabili (es. "4-5", "2/3 coste")
+            countOrders: 0,
+            orderIds: new Set()
+          });
+        }
+        const entry = map.get(pName);
+        entry.orderIds.add(o.id);
+
+        const pq = parseQtyValue(it.qty);
+        if (pq.exact) {
+          let u = pq.unit || 'pz';
+          let val = pq.num;
+          // Normalizza g e hg in kg per somma pulita
+          if (u === 'g' || u === 'gr' || u === 'grammi' || u === 'grammo') {
+            u = 'kg'; val = val / 1000;
+          } else if (u === 'hg' || u === 'etto' || u === 'etti') {
+            u = 'kg'; val = val / 10;
+          }
+          entry.units.set(u, (entry.units.get(u) || 0) + val);
+        } else {
+          entry.rawParts.push(it.qty);
+        }
+      }
+    }
+
+    const sortedProducts = [...map.values()].sort((a, b) => a.displayName.localeCompare(b.displayName, 'it'));
+
+    const sumBox = document.getElementById('totalsSummary');
+    sumBox.innerHTML = `<div class="muted" style="margin:0;">
+      Giorno: <strong>${chosenDay === '__all__' ? 'Tutti' : escapeHtml(chosenDay)}</strong> ·
+      <strong>${orders.length}</strong> ordini ·
+      <strong>${sortedProducts.length}</strong> prodotti distinti (${totalRows} righe totali)
+    </div>`;
+
+    const listEl = document.getElementById('totalsList');
+    if (sortedProducts.length === 0) {
+      listEl.innerHTML = `<div class="card"><p class="muted" style="margin:0;">Nessun prodotto trovato per questo filtro.</p></div>`;
+      return;
+    }
+
+    listEl.innerHTML = `<div class="card" style="padding:4px 12px;">` +
+      sortedProducts.map(p => {
+        const parts = [];
+        for (const [u, val] of p.units.entries()) {
+          parts.push(`${formatNumIt(val)} ${u}`);
+        }
+        if (p.rawParts.length) {
+          parts.push(...p.rawParts);
+        }
+        return `
+          <div class="item-row" style="justify-content:space-between;">
+            <div class="item-text">
+              <div class="item-main">${escapeHtml(p.displayName)}</div>
+              <div class="item-meta">Presente in ${p.orderIds.size} ordin${p.orderIds.size === 1 ? 'e' : 'i'}</div>
+            </div>
+            <span class="badge" style="font-size:0.85rem;padding:4px 10px;">${escapeHtml(parts.join(' + '))}</span>
+          </div>
+        `;
+      }).join('') +
+      `</div>`;
+  }
+
   function renderClients() {
     const q = normName(document.getElementById('clientsSearchInput').value);
     const list = document.getElementById('clientsList');
@@ -1155,6 +1306,7 @@
     document.getElementById('tab-' + tabName).classList.add('active');
     document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
     if (tabName === 'banco') renderBanco();
+    if (tabName === 'totals') renderTotals();
     if (tabName === 'clients') renderClients();
     if (tabName === 'backup') renderBackupStats();
     if (tabName === 'new') renderClientSelect();
@@ -1251,6 +1403,9 @@
   document.getElementById('bancoSearchInput').addEventListener('input', renderBanco);
   document.getElementById('bancoFilterSelect').addEventListener('change', renderBanco);
   document.getElementById('clientsSearchInput').addEventListener('input', renderClients);
+  document.getElementById('totalsDateFilter').addEventListener('change', renderTotals);
+  document.getElementById('totalsSearchInput').addEventListener('input', renderTotals);
+  document.getElementById('totalsOnlyPending').addEventListener('change', renderTotals);
 
   // Controllo anti-duplicato in tempo reale
   function updateDupWarning() {
