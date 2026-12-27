@@ -671,7 +671,10 @@
       document.getElementById('modal-install').classList.add('open');
     }
 
-    const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v2', ORDERS: 'freshpick_orders_v2', CASH: 'freshpick_cash_v2' };
+    const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v3', ORDERS: 'freshpick_orders_v3', CASH: 'freshpick_cash_v3' };
+    const RESET_TOKEN_KEY = 'freshpick_reset_token';
+    const RESET_TOKEN_VALUE = 'v2_clean_start_2026';
+    const LEGACY_KEYS = ['freshpick_clients_v2', 'freshpick_orders_v2', 'freshpick_cash_v2'];
     const UNITS = [
       '', 'kg', 'hg', 'g', 'pz', 'numero', 'porzione',
       'mazzo', 'mazzetto', 'cespo', 'ceppo', 'costa', 'gambo', 'pianta', 'piantina',
@@ -726,7 +729,17 @@
         return String(a.name || '').localeCompare(String(b.name || ''), 'it', { sensitivity: 'base' });
       });
     }
+    function runOneTimeCleanReset() {
+      try {
+        if (localStorage.getItem(RESET_TOKEN_KEY) !== RESET_TOKEN_VALUE) {
+          LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+          Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+          localStorage.setItem(RESET_TOKEN_KEY, RESET_TOKEN_VALUE);
+        }
+      } catch (e) {}
+    }
     function loadData() {
+      runOneTimeCleanReset();
       try {
         state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
         state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
