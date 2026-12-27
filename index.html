@@ -84,11 +84,6 @@
       padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
-    .plan-pill {
-      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 900; text-transform: uppercase;
-    }
-    .plan-pill.pro { background: #f59e0b; color: #1f1600; border-color: #f59e0b; }
     .btn-logout {
       background: rgba(0,0,0,0.25); color: #fff; border: 1px solid rgba(255,255,255,0.35);
       border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -221,10 +216,7 @@
     .stat-box { background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
     .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
     .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-    .pro-lock-note {
-      background: var(--surface-alt); border: 1.5px dashed var(--border);
-      border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700; color: var(--text-muted);
-    }
+    .cash-hist-row { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--border); font-size:13px; font-weight:700; }
   </style>
 </head>
 <body class="auth-locked">
@@ -235,7 +227,7 @@
         <img id="auth-logo" alt="Logo FreshPick" />
         <div>
           <div style="font-size:21px;font-weight:900;color:var(--primary);line-height:1.1;">FreshPick</div>
-          <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Account gratuito • Sessione sempre attiva</div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Sessione sempre attiva</div>
         </div>
       </div>
 
@@ -258,7 +250,7 @@
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
         <button type="button" class="auth-link-btn" onclick="handlePasswordReset()">Password dimenticata?</button>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Piano Free incluso</span>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Accesso completo</span>
       </div>
       <div id="auth-msg" class="auth-msg"></div>
     </div>
@@ -275,7 +267,6 @@
         </div>
       </div>
       <div class="header-actions">
-        <span id="header-plan-badge" class="plan-pill">FREE</span>
         <button type="button" id="install-app-btn" class="btn-install" onclick="handleInstallClick()">📲 App</button>
         <span class="badge-pending" id="header-pending-badge">0 da preparare</span>
         <button type="button" class="btn-logout" onclick="handleLogout()">Esci</button>
@@ -489,18 +480,14 @@
 
     let authMode = 'login';
     let currentUser = null;
-    let currentProfile = { plan: 'free', login_count: 0, orders_count: 0 };
+    let currentProfile = { login_count: 0, orders_count: 0 };
     let loginTrackedForSession = null;
-
-    function isPro() {
-      return String(currentProfile?.plan || 'free').toLowerCase() === 'pro';
-    }
 
     function setAuthMode(mode) {
       authMode = mode;
       document.getElementById('tab-login').classList.toggle('active', mode === 'login');
       document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
-      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Entra in FreshPick' : 'Crea Account Gratis';
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Entra in FreshPick' : 'Crea Account';
       document.getElementById('auth-password').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
       setAuthMsg('');
     }
@@ -554,14 +541,16 @@
     }
 
     async function syncProfileOnLogin(user) {
+      document.getElementById('header-user-email').textContent = user?.email || 'FreshPick';
       if (!sb || !user) return;
+
       const { data: prof } = await sb
         .from('profiles')
-        .select('id, email, plan, login_count, orders_count')
+        .select('id, email, login_count, orders_count')
         .eq('id', user.id)
         .maybeSingle();
 
-      let base = prof || { id: user.id, email: user.email, plan: 'free', login_count: 0, orders_count: 0 };
+      let base = prof || { id: user.id, email: user.email, login_count: 0, orders_count: 0 };
 
       if (loginTrackedForSession !== user.id) {
         const nextCount = (Number(base.login_count) || 0) + 1;
@@ -574,7 +563,7 @@
             updated_at: new Date().toISOString()
           })
           .eq('id', user.id)
-          .select('id, email, plan, login_count, orders_count')
+          .select('id, email, login_count, orders_count')
           .maybeSingle();
         if (updated) base = updated;
         else base.login_count = nextCount;
@@ -582,7 +571,6 @@
       }
 
       currentProfile = base;
-      applyPlanUI();
     }
 
     async function incrementRemoteOrdersCount() {
@@ -595,45 +583,6 @@
         .select('orders_count')
         .maybeSingle();
       currentProfile.orders_count = data?.orders_count ?? nextOrders;
-    }
-
-    function applyPlanUI() {
-      const pro = isPro();
-      const badge = document.getElementById('header-plan-badge');
-      badge.textContent = pro ? 'PRO' : 'FREE';
-      badge.classList.toggle('pro', pro);
-      document.getElementById('header-user-email').textContent = currentUser?.email || 'FreshPick';
-
-      const cashCard = document.getElementById('cash-card');
-      if (cashCard) {
-        cashCard.innerHTML = pro
-          ? `<div class="card-header"><div class="step-title">💶 Chiusura Cassa Giornaliera</div></div>
-             <div class="stat-grid">
-               <div class="stat-box"><div class="stat-val" id="cash-today-total">€ 0,00</div><div class="stat-lbl">Incasso</div></div>
-               <div class="stat-box"><div class="stat-val" id="cash-today-orders">0</div><div class="stat-lbl">Ordini</div></div>
-               <div class="stat-box"><div class="stat-val" id="cash-today-avg">€ 0,00</div><div class="stat-lbl">Media</div></div>
-             </div>
-             <button type="button" class="btn btn-primary btn-block" onclick="closeDailyCash()">🔒 Registra Chiusura Cassa di Oggi</button>
-             <div id="cash-history-list" style="margin-top:12px;"></div>`
-          : `<div class="card-header"><div class="step-title">💶 Chiusura Cassa Giornaliera</div></div>
-             <div class="pro-lock-note">🔒 Funzione disponibile nel piano <strong>PRO</strong> (totali e chiusure cassa).</div>`;
-      }
-
-      const backupCard = document.getElementById('backup-card');
-      if (backupCard) {
-        backupCard.innerHTML = pro
-          ? `<div class="card-header"><div class="step-title">💾 Backup &amp; Merge JSON</div></div>
-             <div class="row" style="margin-bottom:8px;">
-               <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta</button>
-               <button type="button" class="btn btn-soft" onclick="document.getElementById('merge-file').click()">🔀 Merge Sicuro</button>
-               <input type="file" id="merge-file" accept=".json,application/json" style="display:none;" onchange="mergeBackupJSON(event)" />
-             </div>
-             <button type="button" class="btn btn-outline btn-sm btn-block" onclick="document.getElementById('import-file').click()">⬆️ Sostituisci tutto (Importa)</button>
-             <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
-             <div id="merge-report"></div>`
-          : `<div class="card-header"><div class="step-title">💾 Backup &amp; Merge JSON</div></div>
-             <div class="pro-lock-note">🔒 Esportazione, importazione e merge JSON avanzato sono inclusi nel piano <strong>PRO</strong>.</div>`;
-      }
     }
 
     /* ================= PWA ICON & INSTALL ================= */
@@ -961,7 +910,6 @@
       const nc = { id: 'c_' + Date.now(), name, phone, notes }; state.clients.push(nc); saveAllData(); renderClientSelect(nc.id); renderClientsCRM(); closeModal('modal-client'); showToast('Cliente salvato!');
     }
     function openMergeClientsModal() {
-      if (!isPro()) { showToast('Disponibile nel piano PRO'); return; }
       sortClientsAlpha(); const list = state.clients.filter(c => c.id !== 'c_banco'); if (list.length < 2) { showToast('Servono almeno 2 clienti'); return; }
       const opts = list.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
       document.getElementById('merge-primary').innerHTML = opts; document.getElementById('merge-duplicate').innerHTML = opts; document.getElementById('merge-duplicate').selectedIndex = 1; document.getElementById('modal-merge-clients').classList.add('open');
@@ -1044,7 +992,7 @@
             </div>`).join('')}
           <div class="order-footer">
             <div class="order-footer-top">
-              ${isPro() ? `<div class="receipt-box"><span style="font-weight:800;">Totale €</span><input type="number" step="0.01" inputmode="decimal" value="${o.receiptAmount||''}" placeholder="0,00" onchange="updateOrderReceipt('${o.id}',this.value)"/></div>` : `<span style="font-size:12px;color:var(--text-muted);font-weight:700;">Totali € nel piano PRO</span>`}
+              <div class="receipt-box"><span style="font-weight:800;">Totale €</span><input type="number" step="0.01" inputmode="decimal" value="${o.receiptAmount||''}" placeholder="0,00" onchange="updateOrderReceipt('${o.id}',this.value)"/></div>
               <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">🗑️</button>
             </div>
             <div class="order-footer-note"><input type="text" value="${escapeHtml(o.footerNote||'')}" placeholder="Nota fine ordine..." onchange="updateOrderFooterNote('${o.id}',this.value)" /></div>
@@ -1060,7 +1008,6 @@
     function deleteOrder(oid) { state.orders=state.orders.filter(o=>o.id!==oid); saveAllData(); renderBanco(); }
     function confirmClearCompleted() { state.orders=state.orders.filter(o=>!o.completed); saveAllData(); renderBanco(); }
     function renderCashBox() {
-      if (!isPro()) return;
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
       const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
       const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
@@ -1068,14 +1015,19 @@
       elTot.textContent = formatEuro(tot);
       document.getElementById('cash-today-orders').textContent = day.length;
       document.getElementById('cash-today-avg').textContent = formatEuro(day.length?tot/day.length:0);
+      const hist = document.getElementById('cash-history-list');
+      if (hist) {
+        hist.innerHTML = (state.cashClosures || []).slice(0, 5).map(c =>
+          `<div class="cash-hist-row"><span>${formatDateIT(c.date)} (${c.ordersCount} ordini)</span><span>${formatEuro(c.total)}</span></div>`
+        ).join('');
+      }
     }
     function closeDailyCash() {
-      if (!isPro()) return;
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
       const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
       const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
       state.cashClosures.unshift({ id:'cash_'+Date.now(), date:d, total:tot, ordersCount:day.length });
-      saveAllData(); showToast(`Chiusura ${formatDateIT(d)}: ${formatEuro(tot)}`);
+      saveAllData(); renderCashBox(); showToast(`Chiusura ${formatDateIT(d)}: ${formatEuro(tot)}`);
     }
     function clearTotaleDate() { document.getElementById('totale-date').value=''; renderTotale(); }
     function getAggregatedItems() {
@@ -1088,7 +1040,6 @@
     function renderClientsCRM() {
       sortClientsAlpha(); const q = (document.getElementById('crm-search').value||'').toLowerCase().trim();
       const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q) || (c.notes||'').toLowerCase().includes(q));
-      const pro = isPro();
       document.getElementById('crm-clients-list').innerHTML = !list.length ? `<div class="card empty-state">Nessun cliente trovato.</div>` : list.map(c => {
         const ord = state.orders.filter(o => String(o.clientId) === String(c.id));
         const tot = ord.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
@@ -1106,17 +1057,17 @@
                 ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="openDeleteClientModal('${c.id}')">🗑️ Elimina</button>` : ''}
               </div>
             </div>
-            ${pro ? `<div class="stat-grid" style="margin-top:10px; margin-bottom:0;">
+            <div class="stat-grid" style="margin-top:10px; margin-bottom:0;">
               <div class="stat-box"><div class="stat-val" style="font-size:16px;">${ord.length}</div><div class="stat-lbl">Ordini</div></div>
               <div class="stat-box"><div class="stat-val" style="font-size:16px;">${formatEuro(tot)}</div><div class="stat-lbl">Spesa Totale</div></div>
               <div class="stat-box"><div class="stat-val" style="font-size:16px;">${formatEuro(avg)}</div><div class="stat-lbl">Spesa Media</div></div>
-            </div>` : `<div style="margin-top:8px;font-size:12px;color:var(--text-muted);font-weight:700;">Ordini salvati: ${ord.length} · Metriche spesa nel piano PRO</div>`}
+            </div>
           </div>`;
       }).join('');
     }
-    function exportBackupJSON() { if (!isPro()) return; const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'}); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u); }
-    function mergeBackupJSON(ev) { if (!isPro()) return; const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); (d.clients||[]).forEach(ic=>{ if(ic&&ic.id&&!state.clients.some(c=>String(c.id)===String(ic.id))) state.clients.push(ic); }); (d.orders||[]).forEach(io=>{ if(io&&io.id&&!state.orders.some(o=>String(o.id)===String(io.id))) state.orders.push(io); }); (d.cashClosures||[]).forEach(cl=>{ if(cl&&cl.id&&!state.cashClosures.some(x=>String(x.id)===String(cl.id))) state.cashClosures.push(cl); }); saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Merge completato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
-    function importBackupJSON(ev) { if (!isPro()) return; const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); state.clients = d.clients || []; state.orders = d.orders || []; state.cashClosures = d.cashClosures || []; saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Backup importato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
+    function exportBackupJSON() { const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'}); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u); }
+    function mergeBackupJSON(ev) { const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); (d.clients||[]).forEach(ic=>{ if(ic&&ic.id&&!state.clients.some(c=>String(c.id)===String(ic.id))) state.clients.push(ic); }); (d.orders||[]).forEach(io=>{ if(io&&io.id&&!state.orders.some(o=>String(o.id)===String(io.id))) state.orders.push(io); }); (d.cashClosures||[]).forEach(cl=>{ if(cl&&cl.id&&!state.cashClosures.some(x=>String(x.id)===String(cl.id))) state.cashClosures.push(cl); }); saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Merge completato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
+    function importBackupJSON(ev) { const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); state.clients = d.clients || []; state.orders = d.orders || []; state.cashClosures = d.cashClosures || []; if (!state.clients.some(c => c.id === 'c_banco')) state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' }); saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Backup importato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
 
     async function bootApp() {
       initPWA(); loadData();
