@@ -33,6 +33,39 @@
       font-size: 16px; line-height: 1.4; min-height: 100vh; overscroll-behavior-y: contain;
     }
     body { padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 20px); }
+    body.auth-locked .app-shell { display: none !important; }
+    body:not(.auth-locked) #auth-gate { display: none !important; }
+
+    #auth-gate {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: linear-gradient(160deg, #144918 0%, #1b5e20 55%, #2e7d32 100%);
+    }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--surface); color: var(--text);
+      border-radius: 18px; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+    .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .auth-brand img { width: 48px; height: 48px; border-radius: 12px; background: #fff; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .auth-tab {
+      padding: 10px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-weight: 800; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field input[type="email"], .auth-field input[type="password"] {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: var(--surface); color: var(--text); font-size: 16px; outline: none;
+    }
+    .auth-field input:focus { border-color: var(--primary); }
+    .auth-msg { margin-top: 10px; font-size: 13px; font-weight: 700; min-height: 18px; }
+    .auth-msg.err { color: var(--danger); }
+    .auth-msg.ok { color: var(--primary); }
+    .auth-link-btn {
+      background: none; border: none; color: var(--primary); font-weight: 800;
+      font-size: 13px; cursor: pointer; padding: 6px 0; text-decoration: underline;
+    }
+
     header.topbar {
       position: sticky; top: 0; z-index: 900;
       background: linear-gradient(135deg, #144918 0%, #1b5e20 65%, #2e7d32 100%);
@@ -45,15 +78,24 @@
     .brand img { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; background: #ffffff; }
     .brand-title { font-size: 19px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.1; }
     .brand-sub { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
     .btn-install {
       background: #ffffff; color: #1b5e20; border: none; border-radius: 999px;
-      padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .plan-pill {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 900; text-transform: uppercase;
+    }
+    .plan-pill.pro { background: #f59e0b; color: #1f1600; border-color: #f59e0b; }
+    .btn-logout {
+      background: rgba(0,0,0,0.25); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .badge-pending {
       background: #f59e0b; color: #1a1200; font-weight: 800; font-size: 12px;
-      padding: 7px 10px; border-radius: 999px; white-space: nowrap;
+      padding: 6px 10px; border-radius: 999px; white-space: nowrap;
     }
     main { max-width: 720px; margin: 0 auto; padding: 12px; }
     .view { display: none; }
@@ -179,157 +221,202 @@
     .stat-box { background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
     .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
     .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .pro-lock-note {
+      background: var(--surface-alt); border: 1.5px dashed var(--border);
+      border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700; color: var(--text-muted);
+    }
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <img id="header-logo" alt="Logo FreshPick" />
-      <div>
-        <div class="brand-title">FreshPick</div>
-        <div class="brand-sub">Freschi &amp; Sfusi • Ordini &amp; Banco</div>
+<body class="auth-locked">
+  <!-- SCHERMATA LOGIN / REGISTRAZIONE -->
+  <div id="auth-gate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img id="auth-logo" alt="Logo FreshPick" />
+        <div>
+          <div style="font-size:21px;font-weight:900;color:var(--primary);line-height:1.1;">FreshPick</div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Account gratuito • Sessione sempre attiva</div>
+        </div>
       </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active" onclick="setAuthMode('login')">Accedi</button>
+        <button type="button" id="tab-signup" class="auth-tab" onclick="setAuthMode('signup')">Crea Account</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="auth-field">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" required autocomplete="email" placeholder="banco@esempio.it" />
+        </div>
+        <div class="auth-field">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" placeholder="Minimo 6 caratteri" />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block">Entra in FreshPick</button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <button type="button" class="auth-link-btn" onclick="handlePasswordReset()">Password dimenticata?</button>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Piano Free incluso</span>
+      </div>
+      <div id="auth-msg" class="auth-msg"></div>
     </div>
-    <div class="header-actions">
-      <button type="button" id="install-app-btn" class="btn-install" onclick="handleInstallClick()">📲 Installa App</button>
-      <span class="badge-pending" id="header-pending-badge">0 da preparare</span>
-    </div>
-  </header>
-  <div id="toast" class="toast"></div>
+  </div>
 
-  <main>
-    <section id="view-nuovo" class="view active">
-      <div id="edit-order-banner" class="edit-banner">
-        <span>✏️ Stai modificando un ordine dal Banco</span>
-        <button type="button" class="btn btn-outline btn-sm" onclick="cancelEditOrder()">Annulla</button>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="step-title"><span class="step-num">1</span> Cliente</div>
-          <button type="button" class="btn btn-soft btn-sm" onclick="openQuickClientModal()">+ Nuovo Cliente</button>
+  <!-- APP PRINCIPALE -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img id="header-logo" alt="Logo FreshPick" />
+        <div>
+          <div class="brand-title">FreshPick</div>
+          <div id="header-user-email" class="brand-sub">Freschi &amp; Sfusi • Ordini &amp; Banco</div>
         </div>
-        <label for="client-search">Cerca cliente</label>
-        <input type="text" id="client-search" placeholder="Scrivi per filtrare..." oninput="renderClientSelect()" style="margin-bottom:8px;" />
-        <label for="order-client">Seleziona cliente</label>
-        <select id="order-client"></select>
       </div>
+      <div class="header-actions">
+        <span id="header-plan-badge" class="plan-pill">FREE</span>
+        <button type="button" id="install-app-btn" class="btn-install" onclick="handleInstallClick()">📲 App</button>
+        <span class="badge-pending" id="header-pending-badge">0 da preparare</span>
+        <button type="button" class="btn-logout" onclick="handleLogout()">Esci</button>
+      </div>
+    </header>
+    <div id="toast" class="toast"></div>
 
-      <div class="card">
-        <div class="card-header"><div class="step-title"><span class="step-num">2</span> Data &amp; Note</div></div>
-        <div class="row" style="margin-bottom:10px;">
-          <input type="date" id="order-date" />
-          <button type="button" class="btn btn-outline btn-sm" style="max-width:82px;" onclick="setOrderDateOffset(0)">Oggi</button>
-          <button type="button" class="btn btn-outline btn-sm" style="max-width:96px;" onclick="setOrderDateOffset(1)">Domani</button>
+    <main>
+      <section id="view-nuovo" class="view active">
+        <div id="edit-order-banner" class="edit-banner">
+          <span>✏️ Stai modificando un ordine dal Banco</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="cancelEditOrder()">Annulla</button>
         </div>
-        <input type="text" id="order-note" placeholder="Note generali ordine (opzionale)" />
-      </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="step-title"><span class="step-num">3</span> Messaggio WhatsApp</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
+        <div class="card">
+          <div class="card-header">
+            <div class="step-title"><span class="step-num">1</span> Cliente</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="openQuickClientModal()">+ Nuovo Cliente</button>
+          </div>
+          <label for="client-search">Cerca cliente</label>
+          <input type="text" id="client-search" placeholder="Scrivi per filtrare..." oninput="renderClientSelect()" style="margin-bottom:8px;" />
+          <label for="order-client">Seleziona cliente</label>
+          <select id="order-client"></select>
         </div>
-        <textarea id="wa-text" placeholder="Es. N. 6 clementine&#10;Mezzo chilo di noci&#10;2 minestroni&#10;• mele_ ½ kg. di ciascuna tip."></textarea>
-        <div class="row" style="margin-top:10px;">
-          <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
-          <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
+
+        <div class="card">
+          <div class="card-header"><div class="step-title"><span class="step-num">2</span> Data &amp; Note</div></div>
+          <div class="row" style="margin-bottom:10px;">
+            <input type="date" id="order-date" />
+            <button type="button" class="btn btn-outline btn-sm" style="max-width:82px;" onclick="setOrderDateOffset(0)">Oggi</button>
+            <button type="button" class="btn btn-outline btn-sm" style="max-width:96px;" onclick="setOrderDateOffset(1)">Domani</button>
+          </div>
+          <input type="text" id="order-note" placeholder="Note generali ordine (opzionale)" />
         </div>
-        <div id="parsed-container" style="margin-top:12px;"></div>
-      </div>
 
-      <button type="button" id="btn-save-order" class="btn btn-accent btn-block" style="padding:15px; font-size:17px;" onclick="saveOrder()">✅ Salva Ordine al Banco</button>
-    </section>
+        <div class="card">
+          <div class="card-header">
+            <div class="step-title"><span class="step-num">3</span> Messaggio WhatsApp</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
+          </div>
+          <textarea id="wa-text" placeholder="Es. N. 6 clementine&#10;Mezzo chilo di noci&#10;2 minestroni&#10;• mele_ ½ kg. di ciascuna tip."></textarea>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
+            <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
+          </div>
+          <div id="parsed-container" style="margin-top:12px;"></div>
+        </div>
 
-    <section id="view-banco" class="view">
-      <div class="banco-toolbar">
-        <button type="button" id="btn-dirty-hands" class="toggle-pill" onclick="toggleDirtyHands()">🖐️ Mani Sporche</button>
-        <button type="button" id="btn-wake-lock" class="toggle-pill" onclick="toggleWakeLock()">☀️ Schermo Acceso</button>
-      </div>
-      <div class="card">
-        <div class="row" style="margin-bottom:8px;">
-          <div><label for="banco-filter-date">Data</label><input type="date" id="banco-filter-date" onchange="renderBanco()" /></div>
-          <div>
-            <label for="banco-filter-status">Stato</label>
-            <select id="banco-filter-status" onchange="renderBanco()">
-              <option value="pending">Da preparare</option>
-              <option value="all">Tutti</option>
-              <option value="completed">Completati</option>
-            </select>
+        <button type="button" id="btn-save-order" class="btn btn-accent btn-block" style="padding:15px; font-size:17px;" onclick="saveOrder()">✅ Salva Ordine al Banco</button>
+      </section>
+
+      <section id="view-banco" class="view">
+        <div class="banco-toolbar">
+          <button type="button" id="btn-dirty-hands" class="toggle-pill" onclick="toggleDirtyHands()">🖐️ Mani Sporche</button>
+          <button type="button" id="btn-wake-lock" class="toggle-pill" onclick="toggleWakeLock()">☀️ Schermo Acceso</button>
+        </div>
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <div><label for="banco-filter-date">Data</label><input type="date" id="banco-filter-date" onchange="renderBanco()" /></div>
+            <div>
+              <label for="banco-filter-status">Stato</label>
+              <select id="banco-filter-status" onchange="renderBanco()">
+                <option value="pending">Da preparare</option>
+                <option value="all">Tutti</option>
+                <option value="completed">Completati</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearBancoDateFilter()">Tutte le date</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearCompleted()">🗑️ Svuota completati</button>
           </div>
         </div>
-        <div class="row">
-          <button type="button" class="btn btn-outline btn-sm" onclick="clearBancoDateFilter()">Tutte le date</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearCompleted()">🗑️ Svuota completati</button>
-        </div>
-      </div>
-      <div id="banco-orders-list"></div>
-      <div class="card">
-        <div class="card-header"><div class="step-title">💶 Chiusura Cassa Giornaliera</div></div>
-        <div class="stat-grid">
-          <div class="stat-box"><div class="stat-val" id="cash-today-total">€ 0,00</div><div class="stat-lbl">Incasso</div></div>
-          <div class="stat-box"><div class="stat-val" id="cash-today-orders">0</div><div class="stat-lbl">Ordini</div></div>
-          <div class="stat-box"><div class="stat-val" id="cash-today-avg">€ 0,00</div><div class="stat-lbl">Media</div></div>
-        </div>
-        <button type="button" class="btn btn-primary btn-block" onclick="closeDailyCash()">🔒 Registra Chiusura Cassa di Oggi</button>
-        <div id="cash-history-list" style="margin-top:12px;"></div>
-      </div>
-    </section>
-
-    <section id="view-totale" class="view">
-      <div class="card">
-        <div class="card-header">
-          <div class="step-title">📋 Totale Magazzino</div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="copyShoppingList()">📋 Copia Lista</button>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <div><label for="totale-date">Data</label><input type="date" id="totale-date" onchange="renderTotale()" /></div>
-          <div>
-            <label for="totale-scope">Includi</label>
-            <select id="totale-scope" onchange="renderTotale()">
-              <option value="unpicked">Non spuntati</option>
-              <option value="pending_orders">Ordini aperti</option>
-              <option value="all_orders">Tutti</option>
-            </select>
+        <div id="banco-orders-list"></div>
+        <div id="cash-card" class="card">
+          <div class="card-header"><div class="step-title">💶 Chiusura Cassa Giornaliera</div></div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-val" id="cash-today-total">€ 0,00</div><div class="stat-lbl">Incasso</div></div>
+            <div class="stat-box"><div class="stat-val" id="cash-today-orders">0</div><div class="stat-lbl">Ordini</div></div>
+            <div class="stat-box"><div class="stat-val" id="cash-today-avg">€ 0,00</div><div class="stat-lbl">Media</div></div>
           </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="closeDailyCash()">🔒 Registra Chiusura Cassa di Oggi</button>
+          <div id="cash-history-list" style="margin-top:12px;"></div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="clearTotaleDate()">Tutte le date</button>
-      </div>
-      <div class="card" id="totale-list-card"></div>
-    </section>
+      </section>
 
-    <section id="view-clienti" class="view">
-      <div class="card">
-        <div class="card-header">
-          <div class="step-title">👥 Clienti (A–Z)</div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn btn-soft btn-sm" onclick="openMergeClientsModal()">🔗 Unisci</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openQuickClientModal()">+ Aggiungi</button>
+      <section id="view-totale" class="view">
+        <div class="card">
+          <div class="card-header">
+            <div class="step-title">📋 Totale Magazzino</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyShoppingList()">📋 Copia Lista</button>
           </div>
+          <div class="row" style="margin-bottom:10px;">
+            <div><label for="totale-date">Data</label><input type="date" id="totale-date" onchange="renderTotale()" /></div>
+            <div>
+              <label for="totale-scope">Includi</label>
+              <select id="totale-scope" onchange="renderTotale()">
+                <option value="unpicked">Non spuntati</option>
+                <option value="pending_orders">Ordini aperti</option>
+                <option value="all_orders">Tutti</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm btn-block" onclick="clearTotaleDate()">Tutte le date</button>
         </div>
-        <input type="text" id="crm-search" placeholder="Cerca cliente per nome, telefono o note..." oninput="renderClientsCRM()" />
-      </div>
-      <div id="crm-clients-list"></div>
-      <div class="card">
-        <div class="card-header"><div class="step-title">💾 Backup &amp; Merge JSON</div></div>
-        <div class="row" style="margin-bottom:8px;">
-          <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta</button>
-          <button type="button" class="btn btn-soft" onclick="document.getElementById('merge-file').click()">🔀 Merge Sicuro</button>
-          <input type="file" id="merge-file" accept=".json,application/json" style="display:none;" onchange="mergeBackupJSON(event)" />
-        </div>
-        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="document.getElementById('import-file').click()">⬆️ Sostituisci tutto (Importa)</button>
-        <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
-        <div id="merge-report"></div>
-      </div>
-    </section>
-  </main>
+        <div class="card" id="totale-list-card"></div>
+      </section>
 
-  <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="nuovo" onclick="switchTab('nuovo')"><span>➕</span><span>Nuovo</span></button>
-    <button type="button" class="nav-btn" data-tab="banco" onclick="switchTab('banco')"><span>🧺</span><span>Banco</span><span class="nav-badge" id="nav-pending-badge" style="display:none;">0</span></button>
-    <button type="button" class="nav-btn" data-tab="totale" onclick="switchTab('totale')"><span>📋</span><span>Totale</span></button>
-    <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span>👥</span><span>Clienti</span></button>
-  </nav>
+      <section id="view-clienti" class="view">
+        <div class="card">
+          <div class="card-header">
+            <div class="step-title">👥 Clienti (A–Z)</div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="openMergeClientsModal()">🔗 Unisci</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openQuickClientModal()">+ Aggiungi</button>
+            </div>
+          </div>
+          <input type="text" id="crm-search" placeholder="Cerca cliente per nome, telefono o note..." oninput="renderClientsCRM()" />
+        </div>
+        <div id="crm-clients-list"></div>
+        <div id="backup-card" class="card">
+          <div class="card-header"><div class="step-title">💾 Backup &amp; Merge JSON</div></div>
+          <div class="row" style="margin-bottom:8px;">
+            <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta</button>
+            <button type="button" class="btn btn-soft" onclick="document.getElementById('merge-file').click()">🔀 Merge Sicuro</button>
+            <input type="file" id="merge-file" accept=".json,application/json" style="display:none;" onchange="mergeBackupJSON(event)" />
+          </div>
+          <button type="button" class="btn btn-outline btn-sm btn-block" onclick="document.getElementById('import-file').click()">⬆️ Sostituisci tutto (Importa)</button>
+          <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
+          <div id="merge-report"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="nuovo" onclick="switchTab('nuovo')"><span>➕</span><span>Nuovo</span></button>
+      <button type="button" class="nav-btn" data-tab="banco" onclick="switchTab('banco')"><span>🧺</span><span>Banco</span><span class="nav-badge" id="nav-pending-badge" style="display:none;">0</span></button>
+      <button type="button" class="nav-btn" data-tab="totale" onclick="switchTab('totale')"><span>📋</span><span>Totale</span></button>
+      <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span>👥</span><span>Clienti</span></button>
+    </nav>
+  </div>
 
   <!-- Modal Aggiungi / Modifica Cliente -->
   <div id="modal-client" class="modal-backdrop">
@@ -388,7 +475,168 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    /* ================= SUPABASE CONFIG ================= */
+    const SUPABASE_URL = "https://ejjuqamzqcpovpvdcqrl.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqanVxYW16cWNwb3ZwdmRjcXJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNjkxNjYsImV4cCI6MjExMzk0NTE2Nn0.fBc19jXcTcr0JN9gCXOzWmljKUs9BnSaKzsDjB_BujI";
+
+    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
+
+    let authMode = 'login';
+    let currentUser = null;
+    let currentProfile = { plan: 'free', login_count: 0, orders_count: 0 };
+    let loginTrackedForSession = null;
+
+    function isPro() {
+      return String(currentProfile?.plan || 'free').toLowerCase() === 'pro';
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Entra in FreshPick' : 'Crea Account Gratis';
+      document.getElementById('auth-password').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
+      setAuthMsg('');
+    }
+
+    function setAuthMsg(msg, type = '') {
+      const el = document.getElementById('auth-msg');
+      el.textContent = msg;
+      el.className = 'auth-msg ' + type;
+    }
+
+    async function handleAuthSubmit(ev) {
+      ev.preventDefault();
+      if (!sb) { setAuthMsg('SDK Supabase non caricato.', 'err'); return; }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('auth-submit-btn');
+      btn.disabled = true;
+      setAuthMsg('Attendere...', '');
+      try {
+        if (authMode === 'login') {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        } else {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (!data.session) {
+            setAuthMsg('Account creato! Controlla la tua email per confermare e poi accedi.', 'ok');
+          }
+        }
+      } catch (err) {
+        setAuthMsg(err?.message || 'Errore di autenticazione.', 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handlePasswordReset() {
+      if (!sb) return;
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) { setAuthMsg('Inserisci prima la tua email.', 'err'); return; }
+      const redirectTo = window.location.href.split('#')[0].split('?')[0];
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) setAuthMsg(error.message, 'err');
+      else setAuthMsg('Email di recupero inviata.', 'ok');
+    }
+
+    async function handleLogout() {
+      if (!sb) return;
+      loginTrackedForSession = null;
+      await sb.auth.signOut();
+    }
+
+    async function syncProfileOnLogin(user) {
+      if (!sb || !user) return;
+      const { data: prof } = await sb
+        .from('profiles')
+        .select('id, email, plan, login_count, orders_count')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      let base = prof || { id: user.id, email: user.email, plan: 'free', login_count: 0, orders_count: 0 };
+
+      if (loginTrackedForSession !== user.id) {
+        const nextCount = (Number(base.login_count) || 0) + 1;
+        const { data: updated } = await sb
+          .from('profiles')
+          .update({
+            email: user.email,
+            login_count: nextCount,
+            last_login_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', user.id)
+          .select('id, email, plan, login_count, orders_count')
+          .maybeSingle();
+        if (updated) base = updated;
+        else base.login_count = nextCount;
+        loginTrackedForSession = user.id;
+      }
+
+      currentProfile = base;
+      applyPlanUI();
+    }
+
+    async function incrementRemoteOrdersCount() {
+      if (!sb || !currentUser) return;
+      const nextOrders = (Number(currentProfile.orders_count) || 0) + 1;
+      const { data } = await sb
+        .from('profiles')
+        .update({ orders_count: nextOrders, updated_at: new Date().toISOString() })
+        .eq('id', currentUser.id)
+        .select('orders_count')
+        .maybeSingle();
+      currentProfile.orders_count = data?.orders_count ?? nextOrders;
+    }
+
+    function applyPlanUI() {
+      const pro = isPro();
+      const badge = document.getElementById('header-plan-badge');
+      badge.textContent = pro ? 'PRO' : 'FREE';
+      badge.classList.toggle('pro', pro);
+      document.getElementById('header-user-email').textContent = currentUser?.email || 'FreshPick';
+
+      const cashCard = document.getElementById('cash-card');
+      if (cashCard) {
+        cashCard.innerHTML = pro
+          ? `<div class="card-header"><div class="step-title">💶 Chiusura Cassa Giornaliera</div></div>
+             <div class="stat-grid">
+               <div class="stat-box"><div class="stat-val" id="cash-today-total">€ 0,00</div><div class="stat-lbl">Incasso</div></div>
+               <div class="stat-box"><div class="stat-val" id="cash-today-orders">0</div><div class="stat-lbl">Ordini</div></div>
+               <div class="stat-box"><div class="stat-val" id="cash-today-avg">€ 0,00</div><div class="stat-lbl">Media</div></div>
+             </div>
+             <button type="button" class="btn btn-primary btn-block" onclick="closeDailyCash()">🔒 Registra Chiusura Cassa di Oggi</button>
+             <div id="cash-history-list" style="margin-top:12px;"></div>`
+          : `<div class="card-header"><div class="step-title">💶 Chiusura Cassa Giornaliera</div></div>
+             <div class="pro-lock-note">🔒 Funzione disponibile nel piano <strong>PRO</strong> (totali e chiusure cassa).</div>`;
+      }
+
+      const backupCard = document.getElementById('backup-card');
+      if (backupCard) {
+        backupCard.innerHTML = pro
+          ? `<div class="card-header"><div class="step-title">💾 Backup &amp; Merge JSON</div></div>
+             <div class="row" style="margin-bottom:8px;">
+               <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta</button>
+               <button type="button" class="btn btn-soft" onclick="document.getElementById('merge-file').click()">🔀 Merge Sicuro</button>
+               <input type="file" id="merge-file" accept=".json,application/json" style="display:none;" onchange="mergeBackupJSON(event)" />
+             </div>
+             <button type="button" class="btn btn-outline btn-sm btn-block" onclick="document.getElementById('import-file').click()">⬆️ Sostituisci tutto (Importa)</button>
+             <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
+             <div id="merge-report"></div>`
+          : `<div class="card-header"><div class="step-title">💾 Backup &amp; Merge JSON</div></div>
+             <div class="pro-lock-note">🔒 Esportazione, importazione e merge JSON avanzato sono inclusi nel piano <strong>PRO</strong>.</div>`;
+      }
+    }
+
+    /* ================= PWA ICON & INSTALL ================= */
     function buildAppIconDataURL(size) {
       const c = document.createElement('canvas'); c.width = size; c.height = size;
       const ctx = c.getContext('2d'), r = size * 0.22;
@@ -408,6 +656,7 @@
       try {
         const icon = buildAppIconDataURL(192);
         document.getElementById('header-logo').src = icon;
+        document.getElementById('auth-logo').src = icon;
         document.getElementById('pwa-icon').href = icon;
         document.getElementById('pwa-apple-icon').href = icon;
         const baseUrl = window.location.href.split('#')[0].split('?')[0];
@@ -452,12 +701,7 @@
     }
 
     function normName(n) {
-      return String(n || '')
-        .toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     }
     function normPhone(p) {
       let s = String(p || '').replace(/\D/g, '');
@@ -466,18 +710,15 @@
       return s;
     }
     function findDuplicateClient(name, phone, excludeId = null) {
-      const nn = normName(name);
-      const np = normPhone(phone);
+      const nn = normName(name), np = normPhone(phone);
       for (const c of state.clients) {
         if (String(c.id) === String(excludeId) || c.id === 'c_banco') continue;
-        const cn = normName(c.name);
-        const cp = normPhone(c.phone);
+        const cn = normName(c.name), cp = normPhone(c.phone);
         if (np && cp && np === cp) return { client: c, reason: 'stesso numero di telefono' };
         if (nn && cn && nn === cn) return { client: c, reason: 'stesso nome' };
       }
       return null;
     }
-
     function sortClientsAlpha() {
       state.clients.sort((a, b) => {
         if (a.id === 'c_banco' && b.id !== 'c_banco') return 1;
@@ -485,7 +726,6 @@
         return String(a.name || '').localeCompare(String(b.name || ''), 'it', { sensitivity: 'base' });
       });
     }
-
     function loadData() {
       try {
         state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
@@ -495,13 +735,9 @@
       if (!Array.isArray(state.clients)) state.clients = [];
       if (!Array.isArray(state.orders)) state.orders = [];
       if (!Array.isArray(state.cashClosures)) state.cashClosures = [];
-      if (!state.clients.some(c => c.id === 'c_banco')) {
-        state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
-      }
-      sortClientsAlpha();
-      saveAllData();
+      if (!state.clients.some(c => c.id === 'c_banco')) state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
+      sortClientsAlpha(); saveAllData();
     }
-
     function saveAllData() {
       sortClientsAlpha();
       localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients));
@@ -509,22 +745,14 @@
       localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
       updateBadges();
     }
-
     function updateBadges() {
       const n = state.orders.filter(o => !o.completed).length;
       document.getElementById('header-pending-badge').textContent = `${n} da preparare`;
       const b = document.getElementById('nav-pending-badge'); b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
     }
 
-    /* =========================================================
-       PARSER V3 — FLUSSO CONTINUO, PUNTEGGIATURA, CONGIUNZIONI,
-       NUMERI A CIFRE E LETTERE, PARENTESI E DEFAULT QTY = 1
-       ========================================================= */
-    const WORD_NUMS = {
-      'mezzo':0.5,'mezza':0.5,'mezzi':0.5,'mezze':0.5,'½':0.5,'¼':0.25,'¾':0.75,
-      '1/2':0.5,'1/4':0.25,'3/4':0.75,'un':1,'uno':1,'una':1,'due':2,'tre':3,
-      'quattro':4,'cinque':5,'sei':6,'sette':7,'otto':8,'nove':9,'dieci':10
-    };
+    /* ================= PARSER V3 ================= */
+    const WORD_NUMS = { 'mezzo':0.5,'mezza':0.5,'mezzi':0.5,'mezze':0.5,'½':0.5,'¼':0.25,'¾':0.75,'1/2':0.5,'1/4':0.25,'3/4':0.75,'un':1,'uno':1,'una':1,'due':2,'tre':3,'quattro':4,'cinque':5,'sei':6,'sette':7,'otto':8,'nove':9,'dieci':10 };
     const UNIT_WORDS_RX = /\b(kg|kilo|kili|chilo|chili|k|hg|etto|etti|gr|g|grammo|grammi|pz|pezzi|pezzo|n\.?|nr\.?|numero|mazzo|mazzi|mazzetto|mazzetti|cespo|cespi|ceppo|ceppi|costa|coste|gambo|gambi|pianta|piante|piantina|piantine|albero|alberi|fila|file|teglia|teglie|mucchietto|vaschetta|vaschette|cassetta|cassette|busta|buste|sacchetto|sacchetti|pagnotta|pagnotte|filone|filoni|trancio|tranci|fetta|fette|fettina|fettine|uovo|uova|barattolo|barattoli|bottiglia|bottiglie|lattina|lattine|confezione|confezioni|petto)\b/i;
 
     function mapUnitToken(tok) {
@@ -566,11 +794,7 @@
       return '';
     }
     function cleanPrepAndPunct(s) {
-      return String(s || '')
-        .replace(/^(?:di|d['’]|del|della|dei|degli|delle|da)[\s.]+/i, '')
-        .replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      return String(s || '').replace(/^(?:di|d['’]|del|della|dei|degli|delle|da)[\s.]+/i, '').replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '').replace(/\s+/g, ' ').trim();
     }
     function shouldSkipLine(raw) {
       const t = raw.trim();
@@ -586,24 +810,13 @@
     function parseQtyFromSpec(spec) {
       let s = String(spec || '').trim(), qty = null, unit = '', notes = [];
       const mixed = s.match(/(\d+)\s+e\s+1\/2\s*(kg|kilo|kili|chilo|chili|k|hg|gr|g|etto|etti)?/i);
-      if (mixed) {
-        qty = parseFloat(mixed[1]) + 0.5;
-        unit = mapUnitToken(mixed[2] || '');
-        s = s.replace(mixed[0], ' ').trim();
-      } else {
+      if (mixed) { qty = parseFloat(mixed[1]) + 0.5; unit = mapUnitToken(mixed[2] || ''); s = s.replace(mixed[0], ' ').trim(); }
+      else {
         const att = s.match(/(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|kilo|kili|chilo|chili|k|hg|gr|g|pz|nr|n|etto|etti)\b/i);
-        if (att) {
-          const rawN = att[1];
-          qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
-          unit = mapUnitToken(att[2]);
-          s = s.replace(att[0], ' ').trim();
-        } else {
+        if (att) { const rawN = att[1]; qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.')); unit = mapUnitToken(att[2]); s = s.replace(att[0], ' ').trim(); }
+        else {
           const numMatch = s.match(/(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)/i);
-          if (numMatch) {
-            const rawN = numMatch[1].toLowerCase();
-            qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
-            s = s.replace(numMatch[0], ' ').trim();
-          }
+          if (numMatch) { const rawN = numMatch[1].toLowerCase(); qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.')); s = s.replace(numMatch[0], ' ').trim(); }
           const unitMatch = s.match(UNIT_WORDS_RX);
           if (unitMatch) { unit = mapUnitToken(unitMatch[1]); s = s.replace(unitMatch[0], ' ').trim(); }
         }
@@ -614,27 +827,14 @@
     }
     function parseLine(rawLine, ctx = {}) {
       if (shouldSkipLine(rawLine)) return null;
-      const orig = String(rawLine || '').trim();
-      let clean = orig.replace(/^[-•*▪︎➤👉✅✔️]+\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
-      clean = clean.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+      let clean = String(rawLine || '').trim().replace(/^[-•*▪︎➤👉✅✔️]+\s*/, '').replace(/^\d+[.)]\s+/, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
       if (!clean) return null;
-
-      // Rimuove prefissi tipo "Per martedì: ", "Buonasera vorrei: ", "Ordine x Ivana domani: "
       clean = clean.replace(/^(?:per\s+(?:luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica|domani|oggi)|buon(?:giorno|asera|a\s+sera)\s*(?:susanna|vorrei)?|ordine\s+(?:x|per)\s+[^:]+)[:\s]*/i, '').trim();
       clean = clean.replace(/\s*\b(?:grazie(?:\s+mille)?|ok\??|che\s+sia\s+tutto\s+fresco)\b[.!\s]*$/i, '').trim();
       if (!clean) return null;
-
-      // Estrae note tra parentesi salvate o residue
       let parenNotes = [];
-      clean = clean.replace(/__PAREN_(\d+)__/g, (_, idx) => {
-        if (ctx.parens && ctx.parens[idx]) parenNotes.push(ctx.parens[idx]);
-        return ' ';
-      });
-      clean = clean.replace(/\(([^)]*)\)/g, (_, inner) => {
-        if (inner.trim()) parenNotes.push(inner.trim());
-        return ' ';
-      }).replace(/\s+/g, ' ').trim();
-
+      clean = clean.replace(/__PAREN_(\d+)__/g, (_, idx) => { if (ctx.parens && ctx.parens[idx]) parenNotes.push(ctx.parens[idx]); return ' '; });
+      clean = clean.replace(/\(([^)]*)\)/g, (_, inner) => { if (inner.trim()) parenNotes.push(inner.trim()); return ' '; }).replace(/\s+/g, ' ').trim();
       const uIdx = clean.indexOf('_');
       if (uIdx !== -1) {
         const name = cleanPrepAndPunct(clean.slice(0, uIdx).replace(/[*]+/g, ''));
@@ -642,191 +842,86 @@
         if (!name) return null;
         return { qty: p.qty, unit: p.unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: [...parenNotes, ...p.notes].join('; ') };
       }
-
       let qty = 1, unit = '', name = '', noteParts = [...parenNotes];
-
-      // 1) "1 e 1/2 kg spinaci"
       const mixedLead = clean.match(/^(\d+)\s+e\s+1\/2\s*(kg|kilo|kili|chilo|chili|k|hg|gr|g|etto|etti)?\b\s*(.+)$/i);
-      if (mixedLead) {
-        qty = parseFloat(mixedLead[1]) + 0.5;
-        unit = mapUnitToken(mixedLead[2] || '');
-        name = mixedLead[3].trim();
-      } else {
-        // 2) "1 o 2 piante...", "4-5 CAROTE"
+      if (mixedLead) { qty = parseFloat(mixedLead[1]) + 0.5; unit = mapUnitToken(mixedLead[2] || ''); name = mixedLead[3].trim(); }
+      else {
         const rangeMatch = clean.match(/^(\d+\s*(?:o|-)\s*\d+)\s+(.+)$/i);
         if (rangeMatch) {
-          noteParts.push(rangeMatch[1]);
-          qty = parseFloat(rangeMatch[1]) || 1;
-          clean = rangeMatch[2].trim();
+          noteParts.push(rangeMatch[1]); qty = parseFloat(rangeMatch[1]) || 1; clean = rangeMatch[2].trim();
           const uM = clean.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
           if (uM) { unit = mapUnitToken(uM[1]); clean = clean.slice(uM[0].length).trim(); }
           const condIdx = clean.search(/\b(se\s+|non\s+gross|piccol|grand|altrimenti)/i);
           if (condIdx !== -1) { noteParts.push(clean.slice(condIdx).trim()); clean = clean.slice(0, condIdx).trim(); }
           name = cleanPrepAndPunct(clean);
-          if (!name) return null;
-          return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
+          return name ? { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') } : null;
         }
-        // 3) "N. 6 clementine"
         const nLead = clean.match(/^(?:n\.?|nr\.?|numero)\s*(\d+(?:[.,]\d+)?)\s+(.+)$/i);
-        if (nLead) {
-          qty = parseFloat(nLead[1].replace(',', '.')); unit = 'numero'; name = cleanPrepAndPunct(nLead[2]);
-          return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
-        }
-        // 4) "500g. SPINACI", "2kg di arance", "6hg di cicoria", "1/2 kg di noci"
+        if (nLead) { qty = parseFloat(nLead[1].replace(',', '.')); unit = 'numero'; name = cleanPrepAndPunct(nLead[2]); return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') }; }
         const leadAtt = clean.match(/^(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|kilo|kili|chilo|chili|k|hg|gr|g|pz|nr|n|etto|etti)\.?\s*(.+)$/i);
-        // 5) "mezzo chilo...", "un trancio...", "una teglia..."
         const leadSep = clean.match(/^(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)\s+(.+)$/i);
-        if (leadAtt) {
-          const rawN = leadAtt[1];
-          qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
-          unit = mapUnitToken(leadAtt[2]); name = leadAtt[3].trim();
-        } else if (leadSep) {
-          const rawN = leadSep[1].toLowerCase();
-          qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
-          let rest = leadSep[2].trim();
-          const uMatch = rest.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
-          if (uMatch) { unit = mapUnitToken(uMatch[1]); rest = rest.slice(uMatch[0].length); }
-          name = rest.trim();
-        } else {
-          // 6) Quantità in coda: "patate 2 kili", "broccoli 1 k", "Filetto di sgombro spinato mezzo chilo"
+        if (leadAtt) { const rawN = leadAtt[1]; qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.')); unit = mapUnitToken(leadAtt[2]); name = leadAtt[3].trim(); }
+        else if (leadSep) { const rawN = leadSep[1].toLowerCase(); qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.')); let rest = leadSep[2].trim(); const uMatch = rest.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i')); if (uMatch) { unit = mapUnitToken(uMatch[1]); rest = rest.slice(uMatch[0].length); } name = rest.trim(); }
+        else {
           const trail = clean.match(/^(.+?)\s+(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|mezzo|mezza)\s*(kg|kilo|kili|chilo|chili|k|hg|gr|g|pz|nr|n|etto|etti)?\s*$/i);
-          if (trail && !/\bper\s+\d+\s+persone$/i.test(clean)) {
-            name = trail[1].trim();
-            const rawN = trail[2].toLowerCase();
-            qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
-            unit = mapUnitToken(trail[3] || '');
-          } else {
-            // Default: sempre 1 quando non specificato
-            qty = 1;
-            name = clean;
-          }
+          if (trail && !/\bper\s+\d+\s+persone$/i.test(clean)) { name = trail[1].trim(); const rawN = trail[2].toLowerCase(); qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.')); unit = mapUnitToken(trail[3] || ''); }
+          else { qty = 1; name = clean; }
         }
       }
-
-      // Estrae condizioni/alternative finali come nota ("o 2 piccole", "o 1kg se molto fresche", "se stanno a 2,50...")
       const condMatch = name.match(/\b((?:o\s+\d+[^,]*|se\s+[^,]+|per\s+fare\s+[^,]+|non\s+gross[oaie]|piccol[oaie]|grand[ei]|medi[oaie]|altrimenti\s+.+))$/i);
-      if (condMatch) {
-        noteParts.push(condMatch[1].trim());
-        name = name.slice(0, condMatch.index).trim();
-      }
+      if (condMatch) { noteParts.push(condMatch[1].trim()); name = name.slice(0, condMatch.index).trim(); }
       name = cleanPrepAndPunct(name);
-
-      // Eredità dopo congiunzione "e" (es. "1 cavolo cappuccio bianco e 1 rosso", "un sacchetto di vongole e uno di cozze")
       if (ctx.afterE) {
-        if (/^(rosso|rossa|bianco|bianca|verde|giallo|gialla)$/i.test(name) && ctx.lastBase) {
-          const words = ctx.lastBase.split(/\s+/);
-          if (words.length > 1) words.pop();
-          name = words.join(' ') + ' ' + name;
-        }
-        if (!unit && ctx.lastUnit && /^(cozze|vongole)$/i.test(name)) {
-          unit = ctx.lastUnit;
-        }
+        if (/^(rosso|rossa|bianco|bianca|verde|giallo|gialla)$/i.test(name) && ctx.lastBase) { const words = ctx.lastBase.split(/\s+/); if (words.length > 1) words.pop(); name = words.join(' ') + ' ' + name; }
+        if (!unit && ctx.lastUnit && /^(cozze|vongole)$/i.test(name)) unit = ctx.lastUnit;
       }
       if (!name) return null;
       if (/^fuji$/i.test(name)) name = 'Mele Fuji';
       return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
     }
-
     function parseWhatsAppText() {
       const raw = document.getElementById('wa-text').value;
       if (!raw.trim()) { showToast('Incolla prima un messaggio'); return; }
-      const out = [];
-
-      // Protegge le parentesi così non vengono spezzate dai separatori interni
-      const parens = [];
-      let normalized = raw.replace(/\r\n/g, '\n')
-        .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
-        .replace(/\(([^)]*)\)/g, (_, inner) => {
-          parens.push(inner.trim());
-          return ` __PAREN_${parens.length - 1}__ `;
-        })
-        // Normalizza punti attaccati a parola (.rucola -> \nrucola) ma NON i decimali (2,50) o "500g."
-        .replace(/([a-zàèéìòù])\.([a-zàèéìòù])/gi, '$1\n$2')
-        .replace(/;\s*\.?/g, '\n')
-        .replace(/(\d+\s*(?:kg|g|gr|hg|k))\.\s+/gi, '$1 ')
-        // Rimuove prefissi di cortesia all'inizio delle righe
-        .replace(/\b(buongiorno|buonasera|buona\s+sera|ciao|salve|grazie(\s+mille)?)\b[!:,.\s]*/gi, '\n');
-
-      // Divide prima su righe, virgole e punti e virgola
-      const roughChunks = normalized.split(/[\n,;]+/);
-
-      // Espande i flussi continui senza punteggiatura:
-      // "2kg di arance 2kg di clementine 6 fuji"
-      // "una teglia lasagne ben cotte una fila di pane 6 bistecche con l'osso mezzo petto di pollo"
-      const expanded = [];
+      const out = [], parens = [];
+      let normalized = raw.replace(/\r\n/g, '\n').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\(([^)]*)\)/g, (_, inner) => { parens.push(inner.trim()); return ` __PAREN_${parens.length - 1}__ `; }).replace(/([a-zàèéìòù])\.([a-zàèéìòù])/gi, '$1\n$2').replace(/;\s*\.?/g, '\n').replace(/(\d+\s*(?:kg|g|gr|hg|k))\.\s+/gi, '$1 ').replace(/\b(buongiorno|buonasera|buona\s+sera|ciao|salve|grazie(\s+mille)?)\b[!:,.\s]*/gi, '\n');
+      const roughChunks = normalized.split(/[\n,;]+/), expanded = [];
       const streamSplitRx = /(?=\b(?:\d+\s*(?:e\s*1\/2|\/\d+|-\d+)?\s*(?:kg|kili|kilo|chilo|chili|k|hg|gr|g|etto|etti)?\b|mezzo\s+(?:kg|chilo|petto|k)\b|mezza\b|un\s+(?:trancio|sacchetto|mazzo|chilo|kg|filone)\b|una\s+(?:teglia|fila|verza|pianta|pagnotta)\b))/i;
-
       for (let ch of roughChunks) {
-        ch = ch.trim();
-        if (!ch) continue;
-        const rawParts = ch.split(streamSplitRx);
+        ch = ch.trim(); if (!ch) continue;
         let cur = '';
-        for (let p of rawParts) {
-          p = p.trim();
-          if (!p) continue;
-          // Non spezzare se è la continuazione di una condizione/quantità in coda
-          if (/^(?:o\s+\d|se\s+|per\s+\d|di\s+|d['’]|e\s+1\/2|2\/3|\d+\s+kg\s+se\b|\d+\s+se\b)/i.test(p) && cur) {
-            cur += ' ' + p;
-          } else if (/\b(?:e|o|se|per|a|stanno\s+a|sono)\s*$/i.test(cur)) {
-            cur += ' ' + p;
-          } else if (/\b(?:patate|broccoli|sgombro)\s*$/i.test(cur) && /^\d+\s*(?:k|kg|kili|kilo)?$/i.test(p)) {
-            cur += ' ' + p;
-          } else {
-            if (cur) expanded.push(cur.trim());
-            cur = p;
-          }
+        for (let p of ch.split(streamSplitRx)) {
+          p = p.trim(); if (!p) continue;
+          if (/^(?:o\s+\d|se\s+|per\s+\d|di\s+|d['’]|e\s+1\/2|2\/3|\d+\s+kg\s+se\b|\d+\s+se\b)/i.test(p) && cur) cur += ' ' + p;
+          else if (/\b(?:e|o|se|per|a|stanno\s+a|sono)\s*$/i.test(cur)) cur += ' ' + p;
+          else if (/\b(?:patate|broccoli|sgombro)\s*$/i.test(cur) && /^\d+\s*(?:k|kg|kili|kilo)?$/i.test(p)) cur += ' ' + p;
+          else { if (cur) expanded.push(cur.trim()); cur = p; }
         }
         if (cur) expanded.push(cur.trim());
       }
-
-      let lastBase = '';
-      let lastUnit = '';
+      let lastBase = '', lastUnit = '';
       for (const l of expanded) {
-        const trimmed = l.trim();
-        if (!trimmed) continue;
-        // Spezza congiunzioni "e" che introducono un nuovo prodotto:
-        // "1 cavolo cappuccio bianco e 1 rosso"
-        // "un sacchetto di vongole e uno di cozze e qualcosa per il brodo"
-        const parts = /\s+e\s+(?=(?:uno|una|un|\d+|qualcosa)\b)/i.test(trimmed)
-          ? trimmed.split(/\s+e\s+(?=(?:uno|una|un|\d+|qualcosa)\b)/i)
-          : [trimmed];
-        parts.forEach((p, idx) => {
-          const item = parseLine(p, { afterE: idx > 0, lastBase, lastUnit, parens });
-          if (item && item.name) {
-            out.push(item);
-            lastBase = item.name;
-            lastUnit = item.unit;
-          }
-        });
+        const trimmed = l.trim(); if (!trimmed) continue;
+        const parts = /\s+e\s+(?=(?:uno|una|un|\d+|qualcosa)\b)/i.test(trimmed) ? trimmed.split(/\s+e\s+(?=(?:uno|una|un|\d+|qualcosa)\b)/i) : [trimmed];
+        parts.forEach((p, idx) => { const item = parseLine(p, { afterE: idx > 0, lastBase, lastUnit, parens }); if (item && item.name) { out.push(item); lastBase = item.name; lastUnit = item.unit; } });
       }
-      state.parsedDraft = out;
-      renderParsedDraft();
-      showToast(`Estratti ${out.length} prodotti!`);
+      state.parsedDraft = out; renderParsedDraft(); showToast(`Estratti ${out.length} prodotti!`);
     }
-
     function renderParsedDraft() {
       const c = document.getElementById('parsed-container');
       if (!state.parsedDraft.length) { c.innerHTML = ''; return; }
       c.innerHTML = `<div class="parsed-list">` + state.parsedDraft.map((it, idx) => `
         <div class="parsed-row">
           <input type="number" step="any" min="0" value="${it.qty}" onchange="updateDraftItem(${idx},'qty',this.value)" />
-          <select onchange="updateDraftItem(${idx},'unit',this.value)">
-            ${UNITS.map(u => `<option value="${u}" ${it.unit===u?'selected':''}>${u===''?'— (nessuna)':u}</option>`).join('')}
-          </select>
+          <select onchange="updateDraftItem(${idx},'unit',this.value)">${UNITS.map(u => `<option value="${u}" ${it.unit===u?'selected':''}>${u===''?'— (nessuna)':u}</option>`).join('')}</select>
           <button type="button" class="icon-btn" onclick="removeDraftItem(${idx})">✕</button>
           <div class="parsed-name-row"><input type="text" value="${escapeHtml(it.name)}" onchange="updateDraftItem(${idx},'name',this.value)" placeholder="Nome prodotto" /></div>
           <div class="parsed-note"><input type="text" value="${escapeHtml(it.note||'')}" onchange="updateDraftItem(${idx},'note',this.value)" placeholder="Nota" /></div>
-        </div>
-      `).join('') + `</div>`;
+        </div>`).join('') + `</div>`;
     }
     function updateDraftItem(i, f, v) { if (state.parsedDraft[i]) state.parsedDraft[i][f] = f==='qty' ? (parseFloat(v)||0) : v; }
     function removeDraftItem(i) { state.parsedDraft.splice(i, 1); renderParsedDraft(); }
     function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '' }); renderParsedDraft(); }
-    function fillExampleMessage() {
-      document.getElementById('wa-text').value = "Per martedi: 1 cavolo cappuccio bianco e 1 rosso, 1 e 1/2 kg spinaci, broccoli (3 alberi), patate 2 kili, broccoli 1 k, rucola.";
-      parseWhatsAppText();
-    }
-
+    function fillExampleMessage() { document.getElementById('wa-text').value = "Per martedi: 1 cavolo cappuccio bianco e 1 rosso, 1 e 1/2 kg spinaci, broccoli (3 alberi), patate 2 kili, broccoli 1 k, rucola."; parseWhatsAppText(); }
     function setOrderDateOffset(d) { document.getElementById('order-date').value = todayISO(d); }
     function renderClientSelect(sel=null) {
       sortClientsAlpha();
@@ -835,247 +930,71 @@
       const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q) || (c.notes||'').toLowerCase().includes(q));
       s.innerHTML = list.map(c => `<option value="${c.id}" ${c.id===cur?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
     }
-
     function checkDuplicateClientLive() {
-      const box = document.getElementById('client-dup-warning');
-      const name = document.getElementById('new-client-name').value.trim();
-      const phone = document.getElementById('new-client-phone').value.trim();
-      const editId = document.getElementById('edit-client-id').value.trim() || null;
+      const box = document.getElementById('client-dup-warning'), name = document.getElementById('new-client-name').value.trim(), phone = document.getElementById('new-client-phone').value.trim(), editId = document.getElementById('edit-client-id').value.trim() || null;
       if (!name && !phone) { box.style.display = 'none'; return; }
       const dup = findDuplicateClient(name, phone, editId);
-      if (dup) {
-        box.style.display = 'block';
-        box.innerHTML = `⚠️ Possibile duplicato: esiste già <strong>${escapeHtml(dup.client.name)}</strong> (${dup.reason}).`;
-      } else {
-        box.style.display = 'none';
-      }
+      if (dup) { box.style.display = 'block'; box.innerHTML = `⚠️ Possibile duplicato: esiste già <strong>${escapeHtml(dup.client.name)}</strong> (${dup.reason}).`; } else box.style.display = 'none';
     }
-
-    function openQuickClientModal() {
-      document.getElementById('modal-client-title').textContent = 'Nuovo Cliente';
-      document.getElementById('edit-client-id').value = '';
-      document.getElementById('new-client-name').value = '';
-      document.getElementById('new-client-phone').value = '';
-      document.getElementById('new-client-notes').value = '';
-      document.getElementById('client-dup-warning').style.display = 'none';
-      document.getElementById('modal-client').classList.add('open');
-      setTimeout(() => document.getElementById('new-client-name').focus(), 60);
-    }
-
-    function openEditClientModal(id) {
-      const c = state.clients.find(x => String(x.id) === String(id));
-      if (!c) { showToast('Cliente non trovato'); return; }
-      document.getElementById('modal-client-title').textContent = 'Modifica Cliente';
-      document.getElementById('edit-client-id').value = c.id;
-      document.getElementById('new-client-name').value = c.name || '';
-      document.getElementById('new-client-phone').value = c.phone || '';
-      document.getElementById('new-client-notes').value = c.notes || '';
-      document.getElementById('client-dup-warning').style.display = 'none';
-      document.getElementById('modal-client').classList.add('open');
-      setTimeout(() => document.getElementById('new-client-name').focus(), 60);
-    }
-
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove('open');
-      if (id === 'modal-client') document.getElementById('edit-client-id').value = '';
-      if (id === 'modal-delete-client') document.getElementById('delete-client-id').value = '';
-    }
-
+    function openQuickClientModal() { document.getElementById('modal-client-title').textContent = 'Nuovo Cliente'; document.getElementById('edit-client-id').value = ''; document.getElementById('new-client-name').value = ''; document.getElementById('new-client-phone').value = ''; document.getElementById('new-client-notes').value = ''; document.getElementById('client-dup-warning').style.display = 'none'; document.getElementById('modal-client').classList.add('open'); setTimeout(() => document.getElementById('new-client-name').focus(), 60); }
+    function openEditClientModal(id) { const c = state.clients.find(x => String(x.id) === String(id)); if (!c) return; document.getElementById('modal-client-title').textContent = 'Modifica Cliente'; document.getElementById('edit-client-id').value = c.id; document.getElementById('new-client-name').value = c.name || ''; document.getElementById('new-client-phone').value = c.phone || ''; document.getElementById('new-client-notes').value = c.notes || ''; document.getElementById('client-dup-warning').style.display = 'none'; document.getElementById('modal-client').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
     function saveClientModal() {
-      const name = document.getElementById('new-client-name').value.trim();
-      if (!name) { showToast('Inserisci il nome del cliente'); return; }
-      const editId = document.getElementById('edit-client-id').value.trim();
-      const phone = document.getElementById('new-client-phone').value.trim();
-      const notes = document.getElementById('new-client-notes').value.trim();
-
+      const name = document.getElementById('new-client-name').value.trim(); if (!name) { showToast('Inserisci il nome del cliente'); return; }
+      const editId = document.getElementById('edit-client-id').value.trim(), phone = document.getElementById('new-client-phone').value.trim(), notes = document.getElementById('new-client-notes').value.trim();
       const dup = findDuplicateClient(name, phone, editId || null);
-      if (dup) {
-        const proceed = confirm(`Possibile duplicato: esiste già "${dup.client.name}" (${dup.reason}). Salvare comunque?`);
-        if (!proceed) return;
-      }
-
-      if (editId) {
-        const c = state.clients.find(x => String(x.id) === editId);
-        if (!c) { showToast('Errore: cliente non trovato'); return; }
-        c.name = name; c.phone = phone; c.notes = notes;
-        state.orders.forEach(o => { if (String(o.clientId) === editId) o.clientName = name; });
-        saveAllData();
-        renderClientSelect(editId);
-        renderClientsCRM();
-        renderBanco();
-        closeModal('modal-client');
-        showToast('Cliente aggiornato (A–Z)!');
-        return;
-      }
-
-      const nc = { id: 'c_' + Date.now(), name, phone, notes };
-      state.clients.push(nc);
-      saveAllData();
-      renderClientSelect(nc.id);
-      renderClientsCRM();
-      closeModal('modal-client');
-      showToast('Cliente salvato (A–Z)!');
+      if (dup && !confirm(`Possibile duplicato: esiste già "${dup.client.name}" (${dup.reason}). Salvare comunque?`)) return;
+      if (editId) { const c = state.clients.find(x => String(x.id) === editId); if (!c) return; c.name = name; c.phone = phone; c.notes = notes; state.orders.forEach(o => { if (String(o.clientId) === editId) o.clientName = name; }); saveAllData(); renderClientSelect(editId); renderClientsCRM(); renderBanco(); closeModal('modal-client'); showToast('Cliente aggiornato!'); return; }
+      const nc = { id: 'c_' + Date.now(), name, phone, notes }; state.clients.push(nc); saveAllData(); renderClientSelect(nc.id); renderClientsCRM(); closeModal('modal-client'); showToast('Cliente salvato!');
     }
-
     function openMergeClientsModal() {
-      sortClientsAlpha();
-      const list = state.clients.filter(c => c.id !== 'c_banco');
-      if (list.length < 2) { showToast('Servono almeno 2 clienti per unire'); return; }
-      const opts = list.map(c => `<option value="${c.id}">${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>`).join('');
-      document.getElementById('merge-primary').innerHTML = opts;
-      document.getElementById('merge-duplicate').innerHTML = opts;
-      document.getElementById('merge-duplicate').selectedIndex = 1;
-      document.getElementById('modal-merge-clients').classList.add('open');
+      if (!isPro()) { showToast('Disponibile nel piano PRO'); return; }
+      sortClientsAlpha(); const list = state.clients.filter(c => c.id !== 'c_banco'); if (list.length < 2) { showToast('Servono almeno 2 clienti'); return; }
+      const opts = list.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('merge-primary').innerHTML = opts; document.getElementById('merge-duplicate').innerHTML = opts; document.getElementById('merge-duplicate').selectedIndex = 1; document.getElementById('modal-merge-clients').classList.add('open');
     }
-
     function confirmMergeClients() {
-      const pId = document.getElementById('merge-primary').value;
-      const dId = document.getElementById('merge-duplicate').value;
-      if (!pId || !dId || pId === dId) { showToast('Seleziona due clienti diversi'); return; }
-      const primary = state.clients.find(c => String(c.id) === String(pId));
-      const dup = state.clients.find(c => String(c.id) === String(dId));
-      if (!primary || !dup) return;
-
-      let moved = 0;
-      state.orders.forEach(o => {
-        if (String(o.clientId) === String(dId)) {
-          o.clientId = primary.id;
-          o.clientName = primary.name;
-          moved++;
-        }
-      });
+      const pId = document.getElementById('merge-primary').value, dId = document.getElementById('merge-duplicate').value; if (!pId || !dId || pId === dId) return;
+      const primary = state.clients.find(c => String(c.id) === String(pId)), dup = state.clients.find(c => String(c.id) === String(dId)); if (!primary || !dup) return;
+      state.orders.forEach(o => { if (String(o.clientId) === String(dId)) { o.clientId = primary.id; o.clientName = primary.name; } });
       if (!primary.phone && dup.phone) primary.phone = dup.phone;
       if (dup.notes) primary.notes = primary.notes ? (primary.notes + ' · ' + dup.notes) : dup.notes;
-      state.clients = state.clients.filter(c => String(c.id) !== String(dId));
-      saveAllData();
-      renderClientSelect();
-      renderClientsCRM();
-      renderBanco();
-      closeModal('modal-merge-clients');
-      showToast(`Uniti! ${moved} ordini spostati su ${primary.name}`);
+      state.clients = state.clients.filter(c => String(c.id) !== String(dId)); saveAllData(); renderClientSelect(); renderClientsCRM(); renderBanco(); closeModal('modal-merge-clients'); showToast('Clienti uniti!');
     }
-
     function openDeleteClientModal(id) {
-      if (String(id) === 'c_banco') { showToast('Cliente Banco non può essere eliminato'); return; }
-      const c = state.clients.find(x => String(x.id) === String(id));
-      if (!c) { showToast('Cliente non trovato'); return; }
+      if (String(id) === 'c_banco') return; const c = state.clients.find(x => String(x.id) === String(id)); if (!c) return;
       const ordCount = state.orders.filter(o => String(o.clientId) === String(id)).length;
       document.getElementById('delete-client-id').value = c.id;
-      document.getElementById('delete-client-msg').textContent = ordCount > 0
-        ? `Eliminare "${c.name}"? Ha ${ordCount} ordini salvati che verranno riassegnati a Cliente Banco.`
-        : `Eliminare definitivamente "${c.name}" dalla lista clienti?`;
+      document.getElementById('delete-client-msg').textContent = ordCount > 0 ? `Eliminare "${c.name}"? Ha ${ordCount} ordini che passeranno a Cliente Banco.` : `Eliminare "${c.name}"?`;
       document.getElementById('modal-delete-client').classList.add('open');
     }
-
     function confirmDeleteClient() {
-      const id = document.getElementById('delete-client-id').value.trim();
-      if (!id || id === 'c_banco') return;
-      const c = state.clients.find(x => String(x.id) === id);
-      state.orders.forEach(o => {
-        if (String(o.clientId) === id) {
-          o.clientId = 'c_banco';
-          o.clientName = 'Cliente Banco';
-          if (c && !o.note) o.note = `Ex cliente: ${c.name}`;
-        }
-      });
-      state.clients = state.clients.filter(x => String(x.id) !== id);
-      saveAllData();
-      renderClientSelect();
-      renderClientsCRM();
-      renderBanco();
-      closeModal('modal-delete-client');
-      showToast('Cliente eliminato');
+      const id = document.getElementById('delete-client-id').value.trim(); if (!id || id === 'c_banco') return;
+      state.orders.forEach(o => { if (String(o.clientId) === id) { o.clientId = 'c_banco'; o.clientName = 'Cliente Banco'; } });
+      state.clients = state.clients.filter(x => String(x.id) !== id); saveAllData(); renderClientSelect(); renderClientsCRM(); renderBanco(); closeModal('modal-delete-client'); showToast('Cliente eliminato');
     }
-
-    /* ================= EDIT ORDER FROM BANCO ================= */
     function editOrderInParser(oid) {
-      const o = state.orders.find(x => String(x.id) === String(oid));
-      if (!o) return;
-      state.editingOrderId = o.id;
-      document.getElementById('edit-order-banner').classList.add('open');
-      document.getElementById('btn-save-order').textContent = '💾 Aggiorna Ordine al Banco';
-      renderClientSelect(o.clientId);
-      document.getElementById('order-date').value = o.date || todayISO(0);
-      document.getElementById('order-note').value = o.note || '';
-      document.getElementById('wa-text').value = o.rawText || o.items.map(i => `${i.qty}${i.unit ? ' ' + i.unit : ''} ${i.name}${i.note ? ' (' + i.note + ')' : ''}`).join('\n');
-      state.parsedDraft = o.items.map(i => ({ qty: i.qty, unit: i.unit || '', name: i.name, note: i.note || '' }));
-      renderParsedDraft();
-      switchTab('nuovo');
-      showToast('Ordine caricato nel parser');
+      const o = state.orders.find(x => String(x.id) === String(oid)); if (!o) return;
+      state.editingOrderId = o.id; document.getElementById('edit-order-banner').classList.add('open'); document.getElementById('btn-save-order').textContent = '💾 Aggiorna Ordine al Banco';
+      renderClientSelect(o.clientId); document.getElementById('order-date').value = o.date || todayISO(0); document.getElementById('order-note').value = o.note || '';
+      document.getElementById('wa-text').value = o.rawText || ''; state.parsedDraft = o.items.map(i => ({ qty: i.qty, unit: i.unit || '', name: i.name, note: i.note || '' }));
+      renderParsedDraft(); switchTab('nuovo');
     }
-
-    function cancelEditOrder() {
-      state.editingOrderId = null;
-      document.getElementById('edit-order-banner').classList.remove('open');
-      document.getElementById('btn-save-order').textContent = '✅ Salva Ordine al Banco';
-      document.getElementById('wa-text').value = '';
-      document.getElementById('order-note').value = '';
-      state.parsedDraft = [];
-      renderParsedDraft();
-      showToast('Modifica annullata');
-    }
-
+    function cancelEditOrder() { state.editingOrderId = null; document.getElementById('edit-order-banner').classList.remove('open'); document.getElementById('btn-save-order').textContent = '✅ Salva Ordine al Banco'; document.getElementById('wa-text').value = ''; document.getElementById('order-note').value = ''; state.parsedDraft = []; renderParsedDraft(); }
     function saveOrder() {
       if (!state.parsedDraft.length && document.getElementById('wa-text').value.trim()) parseWhatsAppText();
-      const items = state.parsedDraft.filter(i=>i.name.trim()).map((i,idx)=>({
-        id:'it_'+Date.now()+'_'+idx,
-        qty:Number(i.qty)||1,
-        unit:i.unit||'',
-        name:i.name.trim(),
-        note:(i.note||'').trim(),
-        picked:false,
-        missing:false
-      }));
+      const items = state.parsedDraft.filter(i=>i.name.trim()).map((i,idx)=>({ id:'it_'+Date.now()+'_'+idx, qty:Number(i.qty)||1, unit:i.unit||'', name:i.name.trim(), note:(i.note||'').trim(), picked:false, missing:false }));
       if (!items.length) { showToast('Nessun prodotto'); return; }
-      const cid = document.getElementById('order-client').value;
-      const cl = state.clients.find(c=>c.id===cid) || { id:'c_banco', name:'Cliente Banco' };
-      const dateVal = document.getElementById('order-date').value || todayISO(0);
-      const noteVal = document.getElementById('order-note').value.trim();
-      const rawText = document.getElementById('wa-text').value;
-
+      const cid = document.getElementById('order-client').value, cl = state.clients.find(c=>c.id===cid) || { id:'c_banco', name:'Cliente Banco' }, dateVal = document.getElementById('order-date').value || todayISO(0), noteVal = document.getElementById('order-note').value.trim(), rawText = document.getElementById('wa-text').value;
       if (state.editingOrderId) {
         const existing = state.orders.find(x => String(x.id) === String(state.editingOrderId));
-        if (existing) {
-          existing.clientId = cl.id;
-          existing.clientName = cl.name;
-          existing.date = dateVal;
-          existing.note = noteVal;
-          existing.rawText = rawText;
-          existing.items = items;
-          saveAllData();
-          state.editingOrderId = null;
-          document.getElementById('edit-order-banner').classList.remove('open');
-          document.getElementById('btn-save-order').textContent = '✅ Salva Ordine al Banco';
-          document.getElementById('wa-text').value = '';
-          document.getElementById('order-note').value = '';
-          state.parsedDraft = [];
-          renderParsedDraft();
-          switchTab('banco');
-          showToast('Ordine aggiornato!');
-          return;
-        }
+        if (existing) { existing.clientId = cl.id; existing.clientName = cl.name; existing.date = dateVal; existing.note = noteVal; existing.rawText = rawText; existing.items = items; saveAllData(); cancelEditOrder(); switchTab('banco'); showToast('Ordine aggiornato!'); return; }
       }
-
-      state.orders.unshift({
-        id:'ord_'+Date.now(),
-        clientId:cl.id,
-        clientName:cl.name,
-        date:dateVal,
-        note:noteVal,
-        footerNote:'',
-        rawText:rawText,
-        items,
-        receiptAmount:0,
-        completed:false
-      });
+      state.orders.unshift({ id:'ord_'+Date.now(), clientId:cl.id, clientName:cl.name, date:dateVal, note:noteVal, footerNote:'', rawText, items, receiptAmount:0, completed:false });
       saveAllData();
-      document.getElementById('wa-text').value='';
-      document.getElementById('order-note').value='';
-      state.parsedDraft=[];
-      renderParsedDraft();
-      switchTab('banco');
+      incrementRemoteOrdersCount();
+      document.getElementById('wa-text').value=''; document.getElementById('order-note').value=''; state.parsedDraft=[]; renderParsedDraft(); switchTab('banco'); showToast('Ordine salvato!');
     }
-
     function switchTab(t) {
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
@@ -1083,7 +1002,6 @@
       document.querySelector(`.nav-btn[data-tab="${t}"]`)?.classList.add('active');
       if (t==='banco') renderBanco(); if (t==='totale') renderTotale(); if (t==='clienti') renderClientsCRM();
     }
-
     function toggleDirtyHands() { state.dirtyHands=!state.dirtyHands; document.body.classList.toggle('dirty-hands',state.dirtyHands); document.getElementById('btn-dirty-hands').classList.toggle('active',state.dirtyHands); }
     async function toggleWakeLock() {
       const b = document.getElementById('btn-wake-lock');
@@ -1091,245 +1009,133 @@
       try { state.wakeLock = await navigator.wakeLock.request('screen'); b.classList.add('active'); } catch(e) { b.classList.toggle('active'); }
     }
     function clearBancoDateFilter() { document.getElementById('banco-filter-date').value=''; renderBanco(); }
-
     function renderBanco() {
       const fd = document.getElementById('banco-filter-date').value, fs = document.getElementById('banco-filter-status').value;
       const list = state.orders.filter(o => (!fd||o.date===fd) && (fs==='all' || (fs==='pending'?!o.completed:o.completed)));
-      document.getElementById('banco-orders-list').innerHTML = !list.length ? `<div class="card empty-state">Nessun ordine.</div>` : list.map(o => {
-        const missCount = (o.items||[]).filter(i => i.missing).length;
-        return `
+      document.getElementById('banco-orders-list').innerHTML = !list.length ? `<div class="card empty-state">Nessun ordine.</div>` : list.map(o => `
         <div class="order-card ${o.completed?'completed':''}">
           <div class="order-top">
-            <div>
-              <div class="order-client">${escapeHtml(o.clientName)}</div>
-              <div class="order-meta">📅 ${formatDateIT(o.date)}${missCount ? ` · <span style="color:var(--danger);font-weight:800;">${missCount} mancanti</span>` : ''}</div>
-            </div>
+            <div><div class="order-client">${escapeHtml(o.clientName)}</div><div class="order-meta">📅 ${formatDateIT(o.date)}</div></div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-outline" onclick="editOrderInParser('${o.id}')" title="Riporta nel parser per modificare">✏️ Modifica</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="editOrderInParser('${o.id}')">✏️ Modifica</button>
               <button type="button" class="btn btn-sm btn-primary" onclick="toggleOrderCompleted('${o.id}')">${o.completed?'↩️ Riapri':'✅ Chiudi'}</button>
             </div>
           </div>
           ${o.note ? `<div class="order-note-banner">📌 ${escapeHtml(o.note)}</div>` : ''}
           ${o.items.map(it=>`
             <div class="pick-item ${it.picked?'checked':''} ${it.missing?'missing':''}">
-              <button type="button" class="pick-check" onclick="togglePickItem('${o.id}','${it.id}')" title="Pesato / OK">${it.picked?'✓':''}</button>
+              <button type="button" class="pick-check" onclick="togglePickItem('${o.id}','${it.id}')">${it.picked?'✓':''}</button>
               <div class="pick-qty">${it.qty}${it.unit?' '+escapeHtml(it.unit):''}</div>
               <div class="pick-label">${escapeHtml(it.name)}${it.note?`<span class="pick-subnote">${escapeHtml(it.note)}</span>`:''}</div>
-              <button type="button" class="pick-miss" onclick="toggleMissingItem('${o.id}','${it.id}')" title="Prodotto mancante">${it.missing?'✕':'✕'}</button>
+              <button type="button" class="pick-miss" onclick="toggleMissingItem('${o.id}','${it.id}')">✕</button>
             </div>`).join('')}
           <div class="order-footer">
             <div class="order-footer-top">
-              <div class="receipt-box">
-                <span style="font-weight:800;">Totale €</span>
-                <input type="number" step="0.01" inputmode="decimal" value="${o.receiptAmount||''}" placeholder="0,00" onchange="updateOrderReceipt('${o.id}',this.value)"/>
-              </div>
+              ${isPro() ? `<div class="receipt-box"><span style="font-weight:800;">Totale €</span><input type="number" step="0.01" inputmode="decimal" value="${o.receiptAmount||''}" placeholder="0,00" onchange="updateOrderReceipt('${o.id}',this.value)"/></div>` : `<span style="font-size:12px;color:var(--text-muted);font-weight:700;">Totali € nel piano PRO</span>`}
               <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">🗑️</button>
             </div>
-            <div class="order-footer-note">
-              <input type="text" value="${escapeHtml(o.footerNote||'')}" placeholder="Nota fine ordine (es. mancava basilico, passa alle 18)..." onchange="updateOrderFooterNote('${o.id}',this.value)" />
-            </div>
+            <div class="order-footer-note"><input type="text" value="${escapeHtml(o.footerNote||'')}" placeholder="Nota fine ordine..." onchange="updateOrderFooterNote('${o.id}',this.value)" /></div>
           </div>
-        </div>`;
-      }).join('');
+        </div>`).join('');
       renderCashBox();
     }
-
-    function togglePickItem(oid, iid) {
-      const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid);
-      if(!it) return;
-      it.picked = !it.picked;
-      if (it.picked) it.missing = false;
-      saveAllData(); renderBanco();
-    }
-    function toggleMissingItem(oid, iid) {
-      const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid);
-      if(!it) return;
-      it.missing = !it.missing;
-      if (it.missing) it.picked = false;
-      saveAllData(); renderBanco();
-    }
+    function togglePickItem(oid, iid) { const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid); if(!it) return; it.picked = !it.picked; if (it.picked) it.missing = false; saveAllData(); renderBanco(); }
+    function toggleMissingItem(oid, iid) { const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid); if(!it) return; it.missing = !it.missing; if (it.missing) it.picked = false; saveAllData(); renderBanco(); }
     function toggleOrderCompleted(oid) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.completed=!o.completed; saveAllData(); renderBanco(); }
     function updateOrderReceipt(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.receiptAmount=parseFloat(v)||0; saveAllData(); renderCashBox(); }
     function updateOrderFooterNote(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.footerNote=String(v||'').trim(); saveAllData(); }
     function deleteOrder(oid) { state.orders=state.orders.filter(o=>o.id!==oid); saveAllData(); renderBanco(); }
     function confirmClearCompleted() { state.orders=state.orders.filter(o=>!o.completed); saveAllData(); renderBanco(); }
     function renderCashBox() {
+      if (!isPro()) return;
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
       const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
       const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
-      document.getElementById('cash-today-total').textContent = formatEuro(tot);
+      const elTot = document.getElementById('cash-today-total'); if (!elTot) return;
+      elTot.textContent = formatEuro(tot);
       document.getElementById('cash-today-orders').textContent = day.length;
       document.getElementById('cash-today-avg').textContent = formatEuro(day.length?tot/day.length:0);
     }
     function closeDailyCash() {
+      if (!isPro()) return;
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
       const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
       const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
       state.cashClosures.unshift({ id:'cash_'+Date.now(), date:d, total:tot, ordersCount:day.length });
       saveAllData(); showToast(`Chiusura ${formatDateIT(d)}: ${formatEuro(tot)}`);
     }
-
     function clearTotaleDate() { document.getElementById('totale-date').value=''; renderTotale(); }
     function getAggregatedItems() {
       const fd = document.getElementById('totale-date').value, sc = document.getElementById('totale-scope').value, m = new Map();
-      state.orders.forEach(o=>{
-        if(fd&&o.date!==fd)return;
-        if(sc!=='all_orders'&&o.completed)return;
-        o.items.forEach(it=>{
-          if(it.missing) return;
-          if(sc==='unpicked'&&it.picked)return;
-          const k=it.name.toLowerCase()+'__'+it.unit;
-          if(!m.has(k))m.set(k,{name:it.name,unit:it.unit,qty:0});
-          m.get(k).qty+=Number(it.qty)||0;
-        });
-      });
+      state.orders.forEach(o=>{ if(fd&&o.date!==fd)return; if(sc!=='all_orders'&&o.completed)return; o.items.forEach(it=>{ if(it.missing) return; if(sc==='unpicked'&&it.picked)return; const k=it.name.toLowerCase()+'__'+it.unit; if(!m.has(k))m.set(k,{name:it.name,unit:it.unit,qty:0}); m.get(k).qty+=Number(it.qty)||0; }); });
       return Array.from(m.values()).sort((a,b)=>a.name.localeCompare(b.name));
     }
-    function renderTotale() {
-      const items = getAggregatedItems();
-      document.getElementById('totale-list-card').innerHTML = !items.length ? `<div class="empty-state">Vuoto.</div>` : items.map(it=>`<div class="agg-row"><div class="agg-name">${escapeHtml(it.name)}</div><div class="agg-qty">${Number(it.qty.toFixed(3))}${it.unit?' '+escapeHtml(it.unit):''}</div></div>`).join('');
-    }
-    function copyShoppingList() {
-      const items = getAggregatedItems(); if(!items.length)return;
-      navigator.clipboard?.writeText(items.map(it=>`- ${Number(it.qty.toFixed(3))}${it.unit?' '+it.unit:''} ${it.name}`).join('\n')).then(()=>showToast('Copiata!'));
-    }
-
+    function renderTotale() { const items = getAggregatedItems(); document.getElementById('totale-list-card').innerHTML = !items.length ? `<div class="empty-state">Vuoto.</div>` : items.map(it=>`<div class="agg-row"><div class="agg-name">${escapeHtml(it.name)}</div><div class="agg-qty">${Number(it.qty.toFixed(3))}${it.unit?' '+escapeHtml(it.unit):''}</div></div>`).join(''); }
+    function copyShoppingList() { const items = getAggregatedItems(); if(!items.length)return; navigator.clipboard?.writeText(items.map(it=>`- ${Number(it.qty.toFixed(3))}${it.unit?' '+it.unit:''} ${it.name}`).join('\n')).then(()=>showToast('Copiata!')); }
     function renderClientsCRM() {
-      sortClientsAlpha();
-      const q = (document.getElementById('crm-search').value||'').toLowerCase().trim();
+      sortClientsAlpha(); const q = (document.getElementById('crm-search').value||'').toLowerCase().trim();
       const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q) || (c.notes||'').toLowerCase().includes(q));
-      document.getElementById('crm-clients-list').innerHTML = !list.length
-        ? `<div class="card empty-state">Nessun cliente trovato.</div>`
-        : list.map(c => {
-            const ord = state.orders.filter(o => String(o.clientId) === String(c.id));
-            const tot = ord.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
-            const avg = ord.length > 0 ? tot / ord.length : 0;
-            return `
-              <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                  <div>
-                    <div style="font-weight:900; font-size:17px;">${escapeHtml(c.name)}</div>
-                    ${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}
-                    ${c.notes ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px;">📝 ${escapeHtml(c.notes)}</div>` : ''}
-                  </div>
-                  <div class="client-actions">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="openEditClientModal('${c.id}')">✏️ Modifica</button>
-                    ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="openDeleteClientModal('${c.id}')">🗑️ Elimina</button>` : ''}
-                  </div>
-                </div>
-                <div class="stat-grid" style="margin-top:10px; margin-bottom:0;">
-                  <div class="stat-box"><div class="stat-val" style="font-size:16px;">${ord.length}</div><div class="stat-lbl">Ordini</div></div>
-                  <div class="stat-box"><div class="stat-val" style="font-size:16px;">${formatEuro(tot)}</div><div class="stat-lbl">Spesa Totale</div></div>
-                  <div class="stat-box"><div class="stat-val" style="font-size:16px;">${formatEuro(avg)}</div><div class="stat-lbl">Spesa Media</div></div>
-                </div>
+      const pro = isPro();
+      document.getElementById('crm-clients-list').innerHTML = !list.length ? `<div class="card empty-state">Nessun cliente trovato.</div>` : list.map(c => {
+        const ord = state.orders.filter(o => String(o.clientId) === String(c.id));
+        const tot = ord.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
+        const avg = ord.length > 0 ? tot / ord.length : 0;
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="font-weight:900; font-size:17px;">${escapeHtml(c.name)}</div>
+                ${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}
+                ${c.notes ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px;">📝 ${escapeHtml(c.notes)}</div>` : ''}
               </div>
-            `;
-          }).join('');
-    }
-
-    function exportBackupJSON() {
-      const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'});
-      const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u);
-    }
-
-    function mergeBackupJSON(ev) {
-      const f = ev.target.files[0]; if(!f) return;
-      const r = new FileReader();
-      r.onload = e => {
-        try {
-          const d = JSON.parse(e.target.result);
-          if (!d || (!Array.isArray(d.clients) && !Array.isArray(d.orders))) throw new Error('Formato non valido');
-          let addC = 0, addO = 0, updO = 0, addCash = 0;
-          const dupWarnings = [];
-
-          // 1. Clienti
-          const cMap = new Map(state.clients.map(c => [String(c.id), c]));
-          (d.clients || []).forEach(ic => {
-            if (!ic || !ic.id) return;
-            if (!cMap.has(String(ic.id))) {
-              const dup = findDuplicateClient(ic.name, ic.phone);
-              if (dup) dupWarnings.push(`${ic.name} ↔ ${dup.client.name} (${dup.reason})`);
-              state.clients.push(ic);
-              cMap.set(String(ic.id), ic);
-              addC++;
-            }
-          });
-
-          // 2. Ordini (vince quello con più stati spuntati/mancanti o importo > 0)
-          const score = (o) => {
-            const handled = (o.items || []).filter(i => i.picked || i.missing).length;
-            const hasTot = Number(o.receiptAmount) > 0 ? 10 : 0;
-            const done = o.completed ? 20 : 0;
-            return handled + hasTot + done;
-          };
-          const oMap = new Map(state.orders.map(o => [String(o.id), o]));
-          (d.orders || []).forEach(io => {
-            if (!io || !io.id) return;
-            if (!oMap.has(String(io.id))) {
-              state.orders.push(io);
-              oMap.set(String(io.id), io);
-              addO++;
-            } else {
-              const cur = oMap.get(String(io.id));
-              if (score(io) > score(cur)) {
-                const idx = state.orders.findIndex(x => String(x.id) === String(io.id));
-                state.orders[idx] = io;
-                oMap.set(String(io.id), io);
-                updO++;
-              }
-            }
-          });
-
-          // 3. Chiusure cassa
-          const cashIds = new Set(state.cashClosures.map(x => String(x.id)));
-          (d.cashClosures || []).forEach(cl => {
-            if (cl && cl.id && !cashIds.has(String(cl.id))) {
-              state.cashClosures.push(cl);
-              cashIds.add(String(cl.id));
-              addCash++;
-            }
-          });
-
-          saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM();
-          document.getElementById('merge-report').innerHTML = `
-            <div class="alert-box ok">
-              ✅ Merge completato: +${addC} clienti · +${addO} nuovi ordini · ${updO} aggiornati · +${addCash} chiusure.
+              <div class="client-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openEditClientModal('${c.id}')">✏️ Modifica</button>
+                ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="openDeleteClientModal('${c.id}')">🗑️ Elimina</button>` : ''}
+              </div>
             </div>
-            ${dupWarnings.length ? `<div class="alert-box">⚠️ Possibili duplicati:<br>${dupWarnings.map(w => '• ' + escapeHtml(w)).join('<br>')}</div>` : ''}
-          `;
-          showToast('Merge JSON completato!');
-        } catch(err) {
-          showToast('File JSON non valido');
-        } finally {
-          ev.target.value = '';
-        }
-      };
-      r.readAsText(f);
+            ${pro ? `<div class="stat-grid" style="margin-top:10px; margin-bottom:0;">
+              <div class="stat-box"><div class="stat-val" style="font-size:16px;">${ord.length}</div><div class="stat-lbl">Ordini</div></div>
+              <div class="stat-box"><div class="stat-val" style="font-size:16px;">${formatEuro(tot)}</div><div class="stat-lbl">Spesa Totale</div></div>
+              <div class="stat-box"><div class="stat-val" style="font-size:16px;">${formatEuro(avg)}</div><div class="stat-lbl">Spesa Media</div></div>
+            </div>` : `<div style="margin-top:8px;font-size:12px;color:var(--text-muted);font-weight:700;">Ordini salvati: ${ord.length} · Metriche spesa nel piano PRO</div>`}
+          </div>`;
+      }).join('');
     }
+    function exportBackupJSON() { if (!isPro()) return; const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'}); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u); }
+    function mergeBackupJSON(ev) { if (!isPro()) return; const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); (d.clients||[]).forEach(ic=>{ if(ic&&ic.id&&!state.clients.some(c=>String(c.id)===String(ic.id))) state.clients.push(ic); }); (d.orders||[]).forEach(io=>{ if(io&&io.id&&!state.orders.some(o=>String(o.id)===String(io.id))) state.orders.push(io); }); (d.cashClosures||[]).forEach(cl=>{ if(cl&&cl.id&&!state.cashClosures.some(x=>String(x.id)===String(cl.id))) state.cashClosures.push(cl); }); saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Merge completato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
+    function importBackupJSON(ev) { if (!isPro()) return; const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); state.clients = d.clients || []; state.orders = d.orders || []; state.cashClosures = d.cashClosures || []; saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Backup importato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
 
-    function importBackupJSON(ev) {
-      const f = ev.target.files[0]; if(!f)return; const r = new FileReader();
-      r.onload = e => {
-        try {
-          const d = JSON.parse(e.target.result);
-          state.clients = d.clients || [];
-          state.orders = d.orders || [];
-          state.cashClosures = d.cashClosures || [];
-          if (!state.clients.some(c => c.id === 'c_banco')) state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
-          saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM();
-          showToast('Backup importato!');
-        } catch(err) { showToast('File JSON non valido'); }
-        finally { ev.target.value = ''; }
-      };
-      r.readAsText(f);
-    }
-
-    function bootApp() {
+    async function bootApp() {
       initPWA(); loadData();
       document.getElementById('order-date').value = todayISO(0);
       document.getElementById('banco-filter-date').value = todayISO(0);
       document.getElementById('totale-date').value = todayISO(0);
       renderClientSelect(); updateBadges();
+
+      if (!sb) { document.body.classList.remove('auth-locked'); return; }
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        document.body.classList.remove('auth-locked');
+        await syncProfileOnLogin(session.user);
+      } else {
+        document.body.classList.add('auth-locked');
+      }
+
+      sb.auth.onAuthStateChange(async (_event, nextSession) => {
+        if (nextSession?.user) {
+          currentUser = nextSession.user;
+          document.body.classList.remove('auth-locked');
+          await syncProfileOnLogin(nextSession.user);
+          renderBanco();
+          renderClientsCRM();
+        } else {
+          currentUser = null;
+          loginTrackedForSession = null;
+          document.body.classList.add('auth-locked');
+        }
+      });
     }
     if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootApp); else bootApp();
   </script>
