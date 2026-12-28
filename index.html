@@ -226,7 +226,7 @@
         <img id="auth-logo" alt="Logo FreshPick" />
         <div>
           <div style="font-size:21px;font-weight:900;color:var(--primary);line-height:1.1;">FreshPick</div>
-          <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Sessione sempre attiva</div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Sessione sincronizzata</div>
         </div>
       </div>
 
@@ -249,7 +249,7 @@
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
         <button type="button" class="auth-link-btn" onclick="handlePasswordReset()">Password dimenticata?</button>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Supabase Auth</span>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Cloud Supabase</span>
       </div>
       <div id="auth-msg" class="auth-msg"></div>
     </div>
@@ -481,6 +481,36 @@
     let currentUser = null;
     let currentProfile = { login_count: 0, orders_count: 0 };
     let loginTrackedForSession = null;
+    let realtimeChannel = null;
+    let realtimeReloadTimer = null;
+
+    function userStorageKey(base) {
+      return currentUser ? `${base}_${currentUser.id}` : null;
+    }
+
+    function clearLocalUserData(userId = null) {
+      state.clients = [];
+      state.orders = [];
+      state.cashClosures = [];
+      state.parsedDraft = [];
+      state.editingOrderId = null;
+
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (
+          k.startsWith('freshpick_clients_') ||
+          k.startsWith('freshpick_orders_') ||
+          k.startsWith('freshpick_cash_')
+        ) {
+          if (!userId || k.endsWith('_' + userId) || k.endsWith('_v3')) {
+            keysToRemove.push(k);
+          }
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    }
 
     function setAuthMode(mode) {
       authMode = mode;
@@ -534,54 +564,291 @@
     }
 
     async function handleLogout() {
-      if (!sb) return;
+      const prevUserId = currentUser?.id || null;
+      unsubscribeUserRealtime();
+      currentUser = null;
       loginTrackedForSession = null;
-      await sb.auth.signOut();
+      clearLocalUserData(prevUserId);
+      if (sb) {
+        await sb.auth.signOut();
+      }
+      renderClientSelect();
+      renderBanco();
+      renderTotale();
+      renderClientsCRM();
+      updateBadges();
+      showToast('Logout eseguito');
     }
 
     async function syncProfileOnLogin(user) {
       document.getElementById('header-user-email').textContent = user?.email || 'FreshPick';
       if (!sb || !user) return;
 
-      const { data: prof } = await sb
-        .from('profiles')
-        .select('id, email, login_count, orders_count')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      let base = prof || { id: user.id, email: user.email, login_count: 0, orders_count: 0 };
-
-      if (loginTrackedForSession !== user.id) {
-        const nextCount = (Number(base.login_count) || 0) + 1;
-        const { data: updated } = await sb
+      try {
+        const { data: prof } = await sb
           .from('profiles')
-          .update({
-            email: user.email,
-            login_count: nextCount,
-            last_login_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', user.id)
           .select('id, email, login_count, orders_count')
+          .eq('id', user.id)
           .maybeSingle();
-        if (updated) base = updated;
-        else base.login_count = nextCount;
-        loginTrackedForSession = user.id;
-      }
 
-      currentProfile = base;
+        let base = prof || { id: user.id, email: user.email, login_count: 0, orders_count: 0 };
+
+        if (loginTrackedForSession !== user.id) {
+          const nextCount = (Number(base.login_count) || 0) + 1;
+          const { data: updated } = await sb
+            .from('profiles')
+            .update({
+              email: user.email,
+              login_count: nextCount,
+              last_login_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', user.id)
+            .select('id, email, login_count, orders_count')
+            .maybeSingle();
+          if (updated) base = updated;
+          else base.login_count = nextCount;
+          loginTrackedForSession = user.id;
+        }
+
+        currentProfile = base;
+      } catch (e) {}
     }
 
     async function incrementRemoteOrdersCount() {
       if (!sb || !currentUser) return;
-      const nextOrders = (Number(currentProfile.orders_count) || 0) + 1;
-      const { data } = await sb
-        .from('profiles')
-        .update({ orders_count: nextOrders, updated_at: new Date().toISOString() })
-        .eq('id', currentUser.id)
-        .select('orders_count')
-        .maybeSingle();
-      currentProfile.orders_count = data?.orders_count ?? nextOrders;
+      try {
+        const nextOrders = (Number(currentProfile.orders_count) || 0) + 1;
+        const { data } = await sb
+          .from('profiles')
+          .update({ orders_count: nextOrders, updated_at: new Date().toISOString() })
+          .eq('id', currentUser.id)
+          .select('orders_count')
+          .maybeSingle();
+        currentProfile.orders_count = data?.orders_count ?? nextOrders;
+      } catch (e) {}
+    }
+
+    /* ================= SYNC DATI CON SUPABASE ================= */
+    async function loadUserDataFromSupabase() {
+      if (!sb || !currentUser) return;
+      try {
+        const [clRes, ordRes, cashRes] = await Promise.all([
+          sb.from('clients').select('id, name, phone, notes').eq('user_id', currentUser.id),
+          sb.from('orders').select('id, client_id, client_name, order_date, note, footer_note, raw_text, items, receipt_amount, completed, created_at').eq('user_id', currentUser.id).order('created_at', { ascending: false }),
+          sb.from('cash_closures').select('id, closure_date, total, orders_count, created_at').eq('user_id', currentUser.id).order('created_at', { ascending: false })
+        ]);
+
+        if (clRes.error || ordRes.error || cashRes.error) {
+          console.error('Errore lettura Supabase:', clRes.error, ordRes.error, cashRes.error);
+          loadLocalCacheForUser();
+          return;
+        }
+
+        state.clients = (clRes.data || []).map(c => ({
+          id: c.id,
+          name: c.name,
+          phone: c.phone || '',
+          notes: c.notes || ''
+        }));
+        if (!state.clients.some(c => c.id === 'c_banco')) {
+          state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
+          upsertClientRemote({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
+        }
+
+        state.orders = (ordRes.data || []).map(o => ({
+          id: o.id,
+          clientId: o.client_id,
+          clientName: o.client_name,
+          date: o.order_date,
+          note: o.note || '',
+          footerNote: o.footer_note || '',
+          rawText: o.raw_text || '',
+          items: Array.isArray(o.items) ? o.items : [],
+          receiptAmount: Number(o.receipt_amount) || 0,
+          completed: !!o.completed
+        }));
+
+        state.cashClosures = (cashRes.data || []).map(c => ({
+          id: c.id,
+          date: c.closure_date,
+          total: Number(c.total) || 0,
+          ordersCount: Number(c.orders_count) || 0
+        }));
+
+        saveLocalCacheForUser();
+      } catch (e) {
+        console.error('Eccezione caricamento Supabase:', e);
+        loadLocalCacheForUser();
+      }
+    }
+
+    function loadLocalCacheForUser() {
+      if (!currentUser) return;
+      try {
+        state.clients = JSON.parse(localStorage.getItem(userStorageKey('freshpick_clients')) || '[]');
+        state.orders = JSON.parse(localStorage.getItem(userStorageKey('freshpick_orders')) || '[]');
+        state.cashClosures = JSON.parse(localStorage.getItem(userStorageKey('freshpick_cash')) || '[]');
+      } catch (e) {}
+      if (!state.clients.some(c => c.id === 'c_banco')) {
+        state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
+      }
+      sortClientsAlpha();
+      updateBadges();
+    }
+
+    function saveLocalCacheForUser() {
+      sortClientsAlpha();
+      if (currentUser) {
+        localStorage.setItem(userStorageKey('freshpick_clients'), JSON.stringify(state.clients));
+        localStorage.setItem(userStorageKey('freshpick_orders'), JSON.stringify(state.orders));
+        localStorage.setItem(userStorageKey('freshpick_cash'), JSON.stringify(state.cashClosures));
+      }
+      updateBadges();
+    }
+
+    async function upsertClientRemote(c) {
+      if (!sb || !currentUser || !c) return;
+      const { error } = await sb.from('clients').upsert({
+        id: String(c.id),
+        user_id: currentUser.id,
+        name: c.name,
+        phone: c.phone || '',
+        notes: c.notes || '',
+        updated_at: new Date().toISOString()
+      });
+      if (error) console.error('Errore upsert client:', error);
+    }
+
+    async function deleteClientRemote(clientId) {
+      if (!sb || !currentUser || !clientId) return;
+      const { error } = await sb.from('clients').delete().eq('user_id', currentUser.id).eq('id', String(clientId));
+      if (error) console.error('Errore delete client:', error);
+    }
+
+    async function upsertOrderRemote(o) {
+      if (!sb || !currentUser || !o) return;
+      const { error } = await sb.from('orders').upsert({
+        id: String(o.id),
+        user_id: currentUser.id,
+        client_id: String(o.clientId),
+        client_name: o.clientName,
+        order_date: o.date,
+        note: o.note || '',
+        footer_note: o.footerNote || '',
+        raw_text: o.rawText || '',
+        items: o.items || [],
+        receipt_amount: Number(o.receiptAmount) || 0,
+        completed: !!o.completed
+      });
+      if (error) console.error('Errore upsert order:', error);
+    }
+
+    async function deleteOrderRemote(orderId) {
+      if (!sb || !currentUser || !orderId) return;
+      const { error } = await sb.from('orders').delete().eq('user_id', currentUser.id).eq('id', String(orderId));
+      if (error) console.error('Errore delete order:', error);
+    }
+
+    async function upsertCashClosureRemote(c) {
+      if (!sb || !currentUser || !c) return;
+      const { error } = await sb.from('cash_closures').upsert({
+        id: String(c.id),
+        user_id: currentUser.id,
+        closure_date: c.date,
+        total: Number(c.total) || 0,
+        orders_count: Number(c.ordersCount) || 0
+      });
+      if (error) console.error('Errore upsert cash_closure:', error);
+    }
+
+    async function syncAllToSupabase() {
+      if (!sb || !currentUser) return;
+      if (state.clients.length) {
+        await sb.from('clients').upsert(state.clients.map(c => ({
+          id: String(c.id), user_id: currentUser.id, name: c.name, phone: c.phone || '', notes: c.notes || '', updated_at: new Date().toISOString()
+        })));
+      }
+      if (state.orders.length) {
+        await sb.from('orders').upsert(state.orders.map(o => ({
+          id: String(o.id), user_id: currentUser.id, client_id: String(o.clientId), client_name: o.clientName,
+          order_date: o.date, note: o.note || '', footer_note: o.footerNote || '', raw_text: o.rawText || '',
+          items: o.items || [], receipt_amount: Number(o.receiptAmount) || 0, completed: !!o.completed
+        })));
+      }
+      if (state.cashClosures.length) {
+        await sb.from('cash_closures').upsert(state.cashClosures.map(c => ({
+          id: String(c.id), user_id: currentUser.id, closure_date: c.date, total: Number(c.total) || 0, orders_count: Number(c.ordersCount) || 0
+        })));
+      }
+    }
+
+    /* ================= SUPABASE REALTIME ================= */
+    function unsubscribeUserRealtime() {
+      if (realtimeReloadTimer) {
+        clearTimeout(realtimeReloadTimer);
+        realtimeReloadTimer = null;
+      }
+      if (sb && realtimeChannel) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+    }
+
+    function isUserTypingInForm() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = active.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    }
+
+    function scheduleRealtimeRefresh(kind) {
+      clearTimeout(realtimeReloadTimer);
+      realtimeReloadTimer = setTimeout(async () => {
+        if (!currentUser || !sb) return;
+        if (isUserTypingInForm() || state.editingOrderId) {
+          scheduleRealtimeRefresh(kind);
+          return;
+        }
+
+        await loadUserDataFromSupabase();
+
+        if (kind === 'clients') {
+          renderClientSelect();
+          if (document.getElementById('view-clienti')?.classList.contains('active')) renderClientsCRM();
+        } else if (kind === 'cash') {
+          renderCashBox();
+        } else {
+          if (document.getElementById('view-banco')?.classList.contains('active')) renderBanco();
+          if (document.getElementById('view-totale')?.classList.contains('active')) renderTotale();
+          if (document.getElementById('view-clienti')?.classList.contains('active')) renderClientsCRM();
+        }
+        updateBadges();
+      }, 350);
+    }
+
+    function subscribeUserRealtime(userId) {
+      if (!sb || !userId) return;
+      unsubscribeUserRealtime();
+
+      realtimeChannel = sb
+        .channel(`freshpick-live-${userId}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'orders', filter: `user_id=eq.${userId}` },
+          () => scheduleRealtimeRefresh('orders')
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'clients', filter: `user_id=eq.${userId}` },
+          () => scheduleRealtimeRefresh('clients')
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'cash_closures', filter: `user_id=eq.${userId}` },
+          () => scheduleRealtimeRefresh('cash')
+        )
+        .subscribe();
     }
 
     /* ================= PWA ICON & INSTALL ================= */
@@ -619,7 +886,6 @@
       document.getElementById('modal-install').classList.add('open');
     }
 
-    const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v3', ORDERS: 'freshpick_orders_v3', CASH: 'freshpick_cash_v3' };
     const UNITS = [
       '', 'kg', 'hg', 'g', 'pz', 'numero', 'porzione',
       'mazzo', 'mazzetto', 'cespo', 'ceppo', 'costa', 'gambo', 'pianta', 'piantina',
@@ -674,24 +940,8 @@
         return String(a.name || '').localeCompare(String(b.name || ''), 'it', { sensitivity: 'base' });
       });
     }
-    function loadData() {
-      try {
-        state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
-        state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
-        state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) || '[]');
-      } catch (e) {}
-      if (!Array.isArray(state.clients)) state.clients = [];
-      if (!Array.isArray(state.orders)) state.orders = [];
-      if (!Array.isArray(state.cashClosures)) state.cashClosures = [];
-      if (!state.clients.some(c => c.id === 'c_banco')) state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
-      sortClientsAlpha(); saveAllData();
-    }
     function saveAllData() {
-      sortClientsAlpha();
-      localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients));
-      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
-      localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
-      updateBadges();
+      saveLocalCacheForUser();
     }
     function updateBadges() {
       const n = state.orders.filter(o => !o.completed).length;
@@ -892,8 +1142,17 @@
       const editId = document.getElementById('edit-client-id').value.trim(), phone = document.getElementById('new-client-phone').value.trim(), notes = document.getElementById('new-client-notes').value.trim();
       const dup = findDuplicateClient(name, phone, editId || null);
       if (dup && !confirm(`Possibile duplicato: esiste già "${dup.client.name}" (${dup.reason}). Salvare comunque?`)) return;
-      if (editId) { const c = state.clients.find(x => String(x.id) === editId); if (!c) return; c.name = name; c.phone = phone; c.notes = notes; state.orders.forEach(o => { if (String(o.clientId) === editId) o.clientName = name; }); saveAllData(); renderClientSelect(editId); renderClientsCRM(); renderBanco(); closeModal('modal-client'); showToast('Cliente aggiornato!'); return; }
-      const nc = { id: 'c_' + Date.now(), name, phone, notes }; state.clients.push(nc); saveAllData(); renderClientSelect(nc.id); renderClientsCRM(); closeModal('modal-client'); showToast('Cliente salvato!');
+      if (editId) {
+        const c = state.clients.find(x => String(x.id) === editId); if (!c) return;
+        c.name = name; c.phone = phone; c.notes = notes;
+        upsertClientRemote(c);
+        state.orders.forEach(o => { if (String(o.clientId) === editId) { o.clientName = name; upsertOrderRemote(o); } });
+        saveAllData(); renderClientSelect(editId); renderClientsCRM(); renderBanco(); closeModal('modal-client'); showToast('Cliente aggiornato!'); return;
+      }
+      const nc = { id: 'c_' + Date.now(), name, phone, notes };
+      state.clients.push(nc);
+      upsertClientRemote(nc);
+      saveAllData(); renderClientSelect(nc.id); renderClientsCRM(); closeModal('modal-client'); showToast('Cliente salvato!');
     }
     function openMergeClientsModal() {
       sortClientsAlpha(); const list = state.clients.filter(c => c.id !== 'c_banco'); if (list.length < 2) { showToast('Servono almeno 2 clienti'); return; }
@@ -903,9 +1162,11 @@
     function confirmMergeClients() {
       const pId = document.getElementById('merge-primary').value, dId = document.getElementById('merge-duplicate').value; if (!pId || !dId || pId === dId) return;
       const primary = state.clients.find(c => String(c.id) === String(pId)), dup = state.clients.find(c => String(c.id) === String(dId)); if (!primary || !dup) return;
-      state.orders.forEach(o => { if (String(o.clientId) === String(dId)) { o.clientId = primary.id; o.clientName = primary.name; } });
+      state.orders.forEach(o => { if (String(o.clientId) === String(dId)) { o.clientId = primary.id; o.clientName = primary.name; upsertOrderRemote(o); } });
       if (!primary.phone && dup.phone) primary.phone = dup.phone;
       if (dup.notes) primary.notes = primary.notes ? (primary.notes + ' · ' + dup.notes) : dup.notes;
+      upsertClientRemote(primary);
+      deleteClientRemote(dId);
       state.clients = state.clients.filter(c => String(c.id) !== String(dId)); saveAllData(); renderClientSelect(); renderClientsCRM(); renderBanco(); closeModal('modal-merge-clients'); showToast('Clienti uniti!');
     }
     function openDeleteClientModal(id) {
@@ -917,7 +1178,8 @@
     }
     function confirmDeleteClient() {
       const id = document.getElementById('delete-client-id').value.trim(); if (!id || id === 'c_banco') return;
-      state.orders.forEach(o => { if (String(o.clientId) === id) { o.clientId = 'c_banco'; o.clientName = 'Cliente Banco'; } });
+      state.orders.forEach(o => { if (String(o.clientId) === id) { o.clientId = 'c_banco'; o.clientName = 'Cliente Banco'; upsertOrderRemote(o); } });
+      deleteClientRemote(id);
       state.clients = state.clients.filter(x => String(x.id) !== id); saveAllData(); renderClientSelect(); renderClientsCRM(); renderBanco(); closeModal('modal-delete-client'); showToast('Cliente eliminato');
     }
     function editOrderInParser(oid) {
@@ -935,9 +1197,15 @@
       const cid = document.getElementById('order-client').value, cl = state.clients.find(c=>c.id===cid) || { id:'c_banco', name:'Cliente Banco' }, dateVal = document.getElementById('order-date').value || todayISO(0), noteVal = document.getElementById('order-note').value.trim(), rawText = document.getElementById('wa-text').value;
       if (state.editingOrderId) {
         const existing = state.orders.find(x => String(x.id) === String(state.editingOrderId));
-        if (existing) { existing.clientId = cl.id; existing.clientName = cl.name; existing.date = dateVal; existing.note = noteVal; existing.rawText = rawText; existing.items = items; saveAllData(); cancelEditOrder(); switchTab('banco'); showToast('Ordine aggiornato!'); return; }
+        if (existing) {
+          existing.clientId = cl.id; existing.clientName = cl.name; existing.date = dateVal; existing.note = noteVal; existing.rawText = rawText; existing.items = items;
+          upsertOrderRemote(existing);
+          saveAllData(); cancelEditOrder(); switchTab('banco'); showToast('Ordine aggiornato!'); return;
+        }
       }
-      state.orders.unshift({ id:'ord_'+Date.now(), clientId:cl.id, clientName:cl.name, date:dateVal, note:noteVal, footerNote:'', rawText, items, receiptAmount:0, completed:false });
+      const newOrd = { id:'ord_'+Date.now(), clientId:cl.id, clientName:cl.name, date:dateVal, note:noteVal, footerNote:'', rawText, items, receiptAmount:0, completed:false };
+      state.orders.unshift(newOrd);
+      upsertOrderRemote(newOrd);
       saveAllData();
       incrementRemoteOrdersCount();
       document.getElementById('wa-text').value=''; document.getElementById('order-note').value=''; state.parsedDraft=[]; renderParsedDraft(); switchTab('banco'); showToast('Ordine salvato!');
@@ -986,13 +1254,17 @@
         </div>`).join('');
       renderCashBox();
     }
-    function togglePickItem(oid, iid) { const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid); if(!it) return; it.picked = !it.picked; if (it.picked) it.missing = false; saveAllData(); renderBanco(); }
-    function toggleMissingItem(oid, iid) { const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid); if(!it) return; it.missing = !it.missing; if (it.missing) it.picked = false; saveAllData(); renderBanco(); }
-    function toggleOrderCompleted(oid) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.completed=!o.completed; saveAllData(); renderBanco(); }
-    function updateOrderReceipt(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.receiptAmount=parseFloat(v)||0; saveAllData(); renderCashBox(); }
-    function updateOrderFooterNote(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.footerNote=String(v||'').trim(); saveAllData(); }
-    function deleteOrder(oid) { state.orders=state.orders.filter(o=>o.id!==oid); saveAllData(); renderBanco(); }
-    function confirmClearCompleted() { state.orders=state.orders.filter(o=>!o.completed); saveAllData(); renderBanco(); }
+    function togglePickItem(oid, iid) { const o = state.orders.find(x=>x.id===oid); const it = o?.items.find(i=>i.id===iid); if(!it) return; it.picked = !it.picked; if (it.picked) it.missing = false; upsertOrderRemote(o); saveAllData(); renderBanco(); }
+    function toggleMissingItem(oid, iid) { const o = state.orders.find(x=>x.id===oid); const it = o?.items.find(i=>i.id===iid); if(!it) return; it.missing = !it.missing; if (it.missing) it.picked = false; upsertOrderRemote(o); saveAllData(); renderBanco(); }
+    function toggleOrderCompleted(oid) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.completed=!o.completed; upsertOrderRemote(o); saveAllData(); renderBanco(); }
+    function updateOrderReceipt(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.receiptAmount=parseFloat(v)||0; upsertOrderRemote(o); saveAllData(); renderCashBox(); }
+    function updateOrderFooterNote(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.footerNote=String(v||'').trim(); upsertOrderRemote(o); saveAllData(); }
+    function deleteOrder(oid) { deleteOrderRemote(oid); state.orders=state.orders.filter(o=>o.id!==oid); saveAllData(); renderBanco(); }
+    function confirmClearCompleted() {
+      const toDel = state.orders.filter(o => o.completed);
+      toDel.forEach(o => deleteOrderRemote(o.id));
+      state.orders=state.orders.filter(o=>!o.completed); saveAllData(); renderBanco();
+    }
     function renderCashBox() {
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
       const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
@@ -1012,7 +1284,9 @@
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
       const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
       const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
-      state.cashClosures.unshift({ id:'cash_'+Date.now(), date:d, total:tot, ordersCount:day.length });
+      const entry = { id:'cash_'+Date.now(), date:d, total:tot, ordersCount:day.length };
+      state.cashClosures.unshift(entry);
+      upsertCashClosureRemote(entry);
       saveAllData(); renderCashBox(); showToast(`Chiusura ${formatDateIT(d)}: ${formatEuro(tot)}`);
     }
     function clearTotaleDate() { document.getElementById('totale-date').value=''; renderTotale(); }
@@ -1052,37 +1326,53 @@
       }).join('');
     }
     function exportBackupJSON() { const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'}); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u); }
-    function mergeBackupJSON(ev) { const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); (d.clients||[]).forEach(ic=>{ if(ic&&ic.id&&!state.clients.some(c=>String(c.id)===String(ic.id))) state.clients.push(ic); }); (d.orders||[]).forEach(io=>{ if(io&&io.id&&!state.orders.some(o=>String(o.id)===String(io.id))) state.orders.push(io); }); (d.cashClosures||[]).forEach(cl=>{ if(cl&&cl.id&&!state.cashClosures.some(x=>String(x.id)===String(cl.id))) state.cashClosures.push(cl); }); saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Merge completato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
-    function importBackupJSON(ev) { const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); state.clients = d.clients || []; state.orders = d.orders || []; state.cashClosures = d.cashClosures || []; if (!state.clients.some(c => c.id === 'c_banco')) state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' }); saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Backup importato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
+    function mergeBackupJSON(ev) { const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = async e => { try { const d = JSON.parse(e.target.result); (d.clients||[]).forEach(ic=>{ if(ic&&ic.id&&!state.clients.some(c=>String(c.id)===String(ic.id))) state.clients.push(ic); }); (d.orders||[]).forEach(io=>{ if(io&&io.id&&!state.orders.some(o=>String(o.id)===String(io.id))) state.orders.push(io); }); (d.cashClosures||[]).forEach(cl=>{ if(cl&&cl.id&&!state.cashClosures.some(x=>String(x.id)===String(cl.id))) state.cashClosures.push(cl); }); saveAllData(); await syncAllToSupabase(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Merge completato e sincronizzato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
+    function importBackupJSON(ev) { const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = async e => { try { const d = JSON.parse(e.target.result); state.clients = d.clients || []; state.orders = d.orders || []; state.cashClosures = d.cashClosures || []; if (!state.clients.some(c => c.id === 'c_banco')) state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' }); saveAllData(); await syncAllToSupabase(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM(); showToast('Backup importato e sincronizzato!'); } catch(err){ showToast('JSON non valido'); } finally { ev.target.value=''; } }; r.readAsText(f); }
+
+    async function handleSessionUser(user) {
+      if (currentUser && currentUser.id !== user.id) {
+        unsubscribeUserRealtime();
+        clearLocalUserData(currentUser.id);
+      }
+      currentUser = user;
+      document.body.classList.remove('auth-locked');
+      await syncProfileOnLogin(user);
+      await loadUserDataFromSupabase();
+      subscribeUserRealtime(user.id);
+      renderClientSelect();
+      renderBanco();
+      renderTotale();
+      renderClientsCRM();
+      updateBadges();
+    }
 
     async function bootApp() {
-      initPWA(); loadData();
+      initPWA();
       document.getElementById('order-date').value = todayISO(0);
       document.getElementById('banco-filter-date').value = todayISO(0);
       document.getElementById('totale-date').value = todayISO(0);
-      renderClientSelect(); updateBadges();
+      updateBadges();
 
       if (!sb) { document.body.classList.remove('auth-locked'); return; }
 
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
-        currentUser = session.user;
-        document.body.classList.remove('auth-locked');
-        await syncProfileOnLogin(session.user);
+        await handleSessionUser(session.user);
       } else {
+        unsubscribeUserRealtime();
+        clearLocalUserData();
         document.body.classList.add('auth-locked');
       }
 
       sb.auth.onAuthStateChange(async (_event, nextSession) => {
         if (nextSession?.user) {
-          currentUser = nextSession.user;
-          document.body.classList.remove('auth-locked');
-          await syncProfileOnLogin(nextSession.user);
-          renderBanco();
-          renderClientsCRM();
+          await handleSessionUser(nextSession.user);
         } else {
+          const prevId = currentUser?.id || null;
+          unsubscribeUserRealtime();
           currentUser = null;
           loginTrackedForSession = null;
+          clearLocalUserData(prevId);
           document.body.classList.add('auth-locked');
         }
       });
