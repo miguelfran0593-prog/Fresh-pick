@@ -153,6 +153,17 @@
     .pick-item.checked .pick-label { text-decoration: line-through; opacity: 0.68; }
     .pick-check { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: var(--primary); background: var(--surface); }
     .pick-item.checked .pick-check { background: var(--primary); color: #ffffff; }
+    .pick-item-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+    .pick-item-row .pick-item { flex: 1; margin-bottom: 0; }
+    .pick-item.missing { background: var(--danger-light); border-color: var(--danger); }
+    .pick-item.missing .pick-label { text-decoration: line-through; opacity: 0.75; }
+    .pick-missing-btn {
+      width: 40px; height: 48px; border-radius: 11px; flex-shrink: 0;
+      border: 2px solid var(--danger); background: var(--surface); color: var(--danger);
+      font-size: 18px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pick-item-row.is-missing .pick-missing-btn { background: var(--danger); color: #ffffff; }
     .pick-qty { font-weight: 900; font-size: 17px; color: var(--primary); white-space: nowrap; }
     .pick-label { font-size: 16px; font-weight: 700; flex: 1; }
     .pick-subnote { display: block; font-size: 13px; color: var(--text-muted); font-weight: 600; }
@@ -1573,13 +1584,41 @@
             </div>
           </div>
           ${o.note ? `<div class="order-note-banner">📌 ${escapeHtml(o.note)}</div>` : ''}
-          ${o.items.map(it=>`<div class="pick-item ${it.picked?'checked':''}" onclick="togglePickItem('${o.id}','${it.id}')"><div class="pick-check">${it.picked?'✓':''}</div><div class="pick-qty">${it.qty}${it.unit?' '+escapeHtml(it.unit):''}</div><div class="pick-label">${escapeHtml(it.name)}${it.note?`<span class="pick-subnote">${escapeHtml(it.note)}</span>`:''}</div></div>`).join('')}
-          <div class="order-footer"><div class="receipt-box"><span>€</span><input type="number" step="0.01" value="${o.receiptAmount||''}" onchange="updateOrderReceipt('${o.id}',this.value)"/></div><button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">🗑️ Elimina</button></div>
-        </div>`).join('');
+          ${o.items.map(it => {
+            const stateClass = it.picked ? 'checked' : (it.missing ? 'missing' : '');
+            const rowClass = it.missing ? 'is-missing' : '';
+            const checkSymbol = it.picked ? '✓' : (it.missing ? '✕' : '');
+            return `
+              <div class="pick-item-row ${rowClass}">
+                <div class="pick-item ${stateClass}" onclick="togglePickItem('${o.id}','${it.id}')">
+                  <div class="pick-check">${checkSymbol}</div>
+                  <div class="pick-qty">${it.qty}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</div>
+                  <div class="pick-label">${escapeHtml(it.name)}${it.note ? `<span class="pick-subnote">${escapeHtml(it.note)}</span>` : ''}</div>
+                </div>
+                <button type="button" class="pick-missing-btn" title="Segna come mancante" aria-label="Segna come mancante" onclick="event.stopPropagation(); toggleMissingItem('${o.id}','${it.id}')">✕</button>
+              </div>
+            `;
+          }).join('')}
       renderCashBox();
     }
 
-    function togglePickItem(oid, iid) { const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid); if(!it)return; it.picked=!it.picked; saveAllData(); renderBanco(); }
+   function togglePickItem(oid, iid) {
+      const it = state.orders.find(o => o.id === oid)?.items.find(i => i.id === iid);
+      if (!it) return;
+      it.picked = !it.picked;
+      if (it.picked) it.missing = false;
+      saveAllData();
+      renderBanco();
+    }
+
+    function toggleMissingItem(oid, iid) {
+      const it = state.orders.find(o => o.id === oid)?.items.find(i => i.id === iid);
+      if (!it) return;
+      it.missing = !it.missing;
+      if (it.missing) it.picked = false;
+      saveAllData();
+      renderBanco();
+    }
     function toggleOrderCompleted(oid) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.completed=!o.completed; saveAllData(); renderBanco(); }
     function updateOrderReceipt(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.receiptAmount=parseFloat(v)||0; saveAllData(); renderCashBox(); }
 
