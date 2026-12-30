@@ -67,12 +67,12 @@
     }
     body.dirty-hands .btn-tutorial-top { background: #ffd600; color: #000000; }
     .btn-logout-top {
-      background: rgba(255,255,255,0.12); color: #ffffff;
-      border: 1.5px solid rgba(255,255,255,0.45); border-radius: 999px;
+      background: rgba(255,255,255,0.14); color: #ffffff;
+      border: 1.5px solid rgba(255,255,255,0.5); border-radius: 999px;
       padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
       white-space: nowrap;
     }
-    .btn-logout-top:active { background: rgba(255,255,255,0.26); }
+    .btn-logout-top:active { background: rgba(255,255,255,0.28); }
     @media (max-width: 460px) {
       .btn-tutorial-label { display: none; }
       .brand-title { font-size: 16px; }
@@ -148,17 +148,19 @@
     .order-meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
     .order-actions { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
     .order-note-banner { background: var(--primary-light); border-left: 4px solid var(--accent); padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-bottom: 9px; }
-    .pick-item { display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface-alt); margin-bottom: 7px; cursor: pointer; }
-    .pick-item.checked { background: var(--primary-light); border-color: var(--primary); }
-    .pick-item.checked .pick-label { text-decoration: line-through; opacity: 0.68; }
-    .pick-check { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: var(--primary); background: var(--surface); }
-    .pick-item.checked .pick-check { background: var(--primary); color: #ffffff; }
+
     .pick-item-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
     .pick-item-row .pick-item { flex: 1; margin-bottom: 0; }
+    .pick-item { display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface-alt); cursor: pointer; }
+    .pick-item.checked { background: var(--primary-light); border-color: var(--primary); }
+    .pick-item.checked .pick-label { text-decoration: line-through; opacity: 0.68; }
     .pick-item.missing { background: var(--danger-light); border-color: var(--danger); }
     .pick-item.missing .pick-label { text-decoration: line-through; opacity: 0.75; }
+    .pick-check { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: var(--primary); background: var(--surface); flex-shrink: 0; }
+    .pick-item.checked .pick-check { background: var(--primary); color: #ffffff; }
+    .pick-item.missing .pick-check { border-color: var(--danger); background: var(--danger); color: #ffffff; }
     .pick-missing-btn {
-      width: 40px; height: 48px; border-radius: 11px; flex-shrink: 0;
+      width: 42px; height: 50px; border-radius: 11px; flex-shrink: 0;
       border: 2px solid var(--danger); background: var(--surface); color: var(--danger);
       font-size: 18px; font-weight: 900; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
@@ -167,6 +169,7 @@
     .pick-qty { font-weight: 900; font-size: 17px; color: var(--primary); white-space: nowrap; }
     .pick-label { font-size: 16px; font-weight: 700; flex: 1; }
     .pick-subnote { display: block; font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
     .order-footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     .receipt-box { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 170px; }
     .receipt-box input { max-width: 115px; font-weight: 800; }
@@ -174,6 +177,10 @@
     .agg-name { font-weight: 800; font-size: 16px; text-transform: capitalize; }
     .agg-qty { font-weight: 900; font-size: 16px; background: var(--primary-light); color: var(--primary); padding: 5px 10px; border-radius: 999px; }
     .client-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    .client-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .client-stat { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; text-align: center; }
+    .client-stat-val { font-size: 14px; font-weight: 900; color: var(--primary); }
+    .client-stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
     .backup-stack { display: flex; flex-direction: column; gap: 10px; }
     .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .backup-footer-link {
@@ -197,7 +204,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--surface); color: var(--text); border: 2px solid var(--border); border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; }
     .modal-title { font-size: 18px; font-weight: 900; margin: 0 0 10px; color: var(--primary); }
-    .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 5500; display: none; }
+    .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 5500; display: none; max-width: 92vw; text-align: center; }
     .toast.show { display: block; }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-weight: 700; }
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -205,7 +212,7 @@
     .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
     .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
 
-    /* Auth Overlay */
+    /* Auth Overlay (2 pulsanti: Accedi e Crea Account) */
     body.auth-locked main, body.auth-locked nav.bottom-nav { filter: blur(6px); pointer-events: none; user-select: none; }
     #auth-overlay {
       position: fixed; inset: 0; z-index: 3000;
@@ -224,13 +231,11 @@
     .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
     .auth-btn-login {
       width: 100%; padding: 15px 12px; border-radius: 14px; border: none;
-      background: #1b5e20; color: #ffffff; font-size: 17px; font-weight: 900;
-      cursor: pointer;
+      background: #1b5e20; color: #ffffff; font-size: 17px; font-weight: 900; cursor: pointer;
     }
     .auth-btn-signup {
       width: 100%; padding: 15px 12px; border-radius: 14px; border: 2px solid #1b5e20;
-      background: #eef3ed; color: #1b5e20; font-size: 17px; font-weight: 900;
-      cursor: pointer;
+      background: #eef3ed; color: #1b5e20; font-size: 17px; font-weight: 900; cursor: pointer;
     }
     .auth-btn-login:disabled, .auth-btn-signup:disabled { opacity: 0.65; cursor: not-allowed; }
     .auth-footer {
@@ -244,10 +249,7 @@
     .auth-cloud { color: #526356; }
 
     /* Guided Page Tutorial */
-    #tour-backdrop {
-      position: fixed; inset: 0; z-index: 4600;
-      background: rgba(0, 0, 0, 0.62); display: none;
-    }
+    #tour-backdrop { position: fixed; inset: 0; z-index: 4600; background: rgba(0, 0, 0, 0.62); display: none; }
     #tour-backdrop.open { display: block; }
     .tour-spotlight {
       position: relative !important; z-index: 4700 !important;
@@ -322,7 +324,7 @@
           <div class="step-title"><span class="step-num">3</span> Incolla Testo Ordine</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
         </div>
-        <textarea id="wa-text" placeholder="Es. N. 6 clementine&#10;Mezzo chilo di noci&#10;2 minestroni&#10;• mele_ ½ kg. di ciascuna tip."></textarea>
+        <textarea id="wa-text" placeholder="Es. 1 k broccoli, 2kg di arance, N. 6 clementine, fettine per 5 persone"></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
           <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
@@ -535,6 +537,21 @@
     let importMode = 'replace';
     let confirmResolver = null;
 
+    const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v2', ORDERS: 'freshpick_orders_v2', CASH: 'freshpick_cash_v2' };
+    const UNITS = [
+      '', 'kg', 'hg', 'etto', 'g', 'pz', 'numero', 'porzione', 'trancio',
+      'barattolo', 'vasetto', 'cespo', 'costa', 'pianta', 'piantina',
+      'mazzo', 'mazzetto', 'ceppo', 'gambo', 'cassetta', 'vaschetta',
+      'retina', 'grappolo', 'spicchio', 'fetta', 'fettina', 'uovo',
+      'busta', 'sacchetto', 'confezione', 'bottiglia', 'lattina'
+    ];
+
+    let state = {
+      clients: [], orders: [], cashClosures: [],
+      parsedDraft: [], editingOrderId: null,
+      dirtyHands: false, wakeLock: null, wakeLockWanted: false
+    };
+
     /* =========================================================
        TUTORIAL GUIDATO (1 volta per dispositivo e per pagina)
        ========================================================= */
@@ -546,7 +563,7 @@
         { target: '#btn-save-order', title: 'Salva al banco', desc: 'Quando le righe sono ok, salva l\'ordine: lo troverai subito nella scheda Banco.' },
       ],
       banco: [
-        { target: '#tour-banco-toolbar', title: 'Modalità da banco', desc: 'Attiva Mani Sporche per alto contrasto o Schermo Acceso per non far spegnere il telefono.' },
+        { target: '#tour-banco-toolbar', title: 'Modalità da banco', desc: 'Attiva Mani Sporche per alto contrasto o Schermo Acceso per impedire lo spegnimento.' },
         { target: '#tour-banco-filtri', title: 'Filtri e pulizia', desc: 'Filtra per data o stato e svuota gli ordini già completati quando vuoi.' },
         { target: '#tour-banco-cassa', title: 'Chiusura cassa', desc: 'Controlla incasso, numero ordini e media del giorno, poi registra la chiusura cassa.' },
       ],
@@ -554,15 +571,16 @@
         { target: '#tour-totale-filtri', title: 'Totale magazzino', desc: 'Somma i prodotti di più ordini per data e stato, poi usa "Copia Lista" per la spesa.' },
       ],
       clienti: [
-        { target: '#tour-clienti-lista', title: 'Rubrica clienti A–Z', desc: 'Cerca, modifica o elimina i clienti; gli ordini collegati restano al sicuro.' },
-        { target: '#tour-clienti-backup', title: 'Backup e account', desc: 'Esporta o unisci i dati in JSON, oppure gestisci l\'eliminazione definitiva dell\'account.' },
+        { target: '#tour-clienti-lista', title: 'Rubrica clienti A–Z', desc: 'Cerca, modifica o elimina i clienti; sotto vedi ordini, spesa totale e media.' },
+        { target: '#tour-clienti-backup', title: 'Backup e account', desc: 'Esporta, unisci (Merge Sicuro) o importa in JSON, oppure elimina l\'account.' },
       ],
     };
 
     let tourState = { tab: null, index: 0, activeEl: null };
 
     function getGuideStorageKey(tab) {
-      return `freshpick_guide_seen_v1_${tab}`;
+      const uid = currentUser?.id ? `_${currentUser.id}` : '';
+      return `freshpick_guide_seen_v1${uid}_${tab}`;
     }
 
     function clearSpotlight() {
@@ -691,22 +709,6 @@
       document.getElementById('modal-install').classList.add('open');
     }
 
-    const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v2', ORDERS: 'freshpick_orders_v2', CASH: 'freshpick_cash_v2' };
-    const UNITS = [
-      '', 'kg', 'hg', 'g', 'pz', 'numero', 'porzione',
-      'mazzo', 'mazzetto', 'cespo', 'ceppo', 'costa', 'gambo', 'pianta', 'piantina',
-      'cassetta', 'vaschetta', 'retina', 'grappolo', 'spicchio', 'fetta', 'casco',
-      'fettina', 'bistecca', 'trancio', 'filetto', 'costata', 'braciola',
-      'spiedino', 'involtino', 'polpetta', 'salsiccia', 'coscia', 'ala',
-      'pollo', 'coniglio', 'pesce', 'pagnotta', 'filone', 'panino', 'ciabatta',
-      'focaccia', 'pizza', 'trancio_pizza', 'cornetto', 'ciambella', 'torta', 'crostata',
-      'etto', 'busta', 'bustina', 'sacchetto', 'confezione', 'barattolo',
-      'vasetto', 'bottiglia', 'bottiglietta', 'lattina', 'cartone', 'uovo',
-      'forma', 'rotolo', 'scatola'
-    ];
-
-    let state = { clients: [], orders: [], cashClosures: [], parsedDraft: [], editingOrderId: null, dirtyHands: false, wakeLock: null };
-
     function todayISO(offset = 0) {
       const d = new Date(); d.setDate(d.getDate() + offset);
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -716,7 +718,7 @@
     function escapeHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function showToast(msg) {
       const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
-      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2500);
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     function sortClientsAlpha() {
@@ -964,7 +966,10 @@
 
     async function signOutApp() {
       unsubscribeUserRealtime();
-      if (sb) await sb.auth.signOut().catch(() => {});
+      if (sb) {
+        await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+        await sb.auth.signOut().catch(() => {});
+      }
       currentUser = null;
       clearLocalUserData();
       updateAccountUI();
@@ -981,7 +986,7 @@
 
       const ok = await askConfirm({
         title: 'Elimina account',
-        message: 'Vuoi eliminare DEFINITIVAMENTE il tuo account e tutti i dati associati (clienti, ordini, chiusure cassa e profilo)? L\'operazione non è reversibile.',
+        message: 'Vuoi eliminare DEFINITIVAMENTE il tuo account e tutti i dati associati? L\'operazione non è reversibile.',
         okLabel: 'Elimina account',
       });
       if (!ok) return;
@@ -993,10 +998,7 @@
       try {
         const { data: sessionData } = await sb.auth.getSession();
         const token = sessionData?.session?.access_token;
-        if (!token) {
-          showToast('Sessione scaduta, rifai login');
-          return;
-        }
+        if (!token) { showToast('Sessione scaduta, rifai login'); return; }
 
         const slug = encodeURIComponent(DELETE_ACCOUNT_FUNCTION.trim());
         const res = await fetch(`${SUPABASE_URL}/functions/v1/${slug}`, {
@@ -1010,10 +1012,7 @@
         });
 
         const body = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showToast(body.error || `Errore eliminazione (HTTP ${res.status})`);
-          return;
-        }
+        if (!res.ok) { showToast(body.error || `Errore eliminazione (HTTP ${res.status})`); return; }
 
         unsubscribeUserRealtime();
         currentUser = null;
@@ -1071,8 +1070,8 @@
       const b = document.getElementById('nav-pending-badge'); b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
     }
 
-/* =========================================================
-       PARSER (PATCH ALLENATA SU ORDINI CONTINUI & UNITÀ IT)
+    /* =========================================================
+       PARSER AGGIORNATO (UNITÀ IT, FLUSSO CONTINUO, NOTE, 1+PROD)
        ========================================================= */
     const WORD_NUMS = {
       'mezzo': 0.5, 'mezza': 0.5, 'mezzi': 0.5, 'mezze': 0.5,
@@ -1083,8 +1082,7 @@
 
     const UNIT_ALIAS_MAP = {
       'k': 'kg', 'kg': 'kg', 'kilo': 'kg', 'kili': 'kg', 'chilo': 'kg', 'chili': 'kg',
-      'hg': 'hg',
-      'etto': 'etto', 'etti': 'etto',
+      'hg': 'hg', 'etto': 'etto', 'etti': 'etto',
       'g': 'g', 'gr': 'g', 'grammi': 'g', 'grammo': 'g',
       'pz': 'pz', 'pezzo': 'pz', 'pezzi': 'pz',
       'n': 'numero', 'nr': 'numero', 'numero': 'numero', 'numeri': 'numero',
@@ -1097,20 +1095,13 @@
       'pianta': 'pianta', 'piante': 'pianta', 'piantina': 'piantina', 'piantine': 'piantina',
       'maz': 'mazzo', 'mazzet': 'mazzo', 'mazzo': 'mazzo', 'mazzi': 'mazzo',
       'mazzetto': 'mazzetto', 'mazzetti': 'mazzetto',
-      'gambo': 'gambo', 'gambi': 'gambo',
-      'cassetta': 'cassetta', 'cassette': 'cassetta',
-      'vaschetta': 'vaschetta', 'vaschette': 'vaschetta',
-      'retina': 'retina', 'retine': 'retina',
-      'grappolo': 'grappolo', 'grappoli': 'grappolo',
-      'spicchio': 'spicchio', 'spicchi': 'spicchio',
-      'fetta': 'fetta', 'fette': 'fetta',
-      'fettina': 'fettina', 'fettine': 'fettina',
-      'uovo': 'uovo', 'uova': 'uova',
-      'busta': 'busta', 'buste': 'busta',
-      'sacchetto': 'sacchetto', 'sacchetti': 'sacchetto',
-      'confezione': 'confezione', 'confezioni': 'confezione',
-      'bottiglia': 'bottiglia', 'bottiglie': 'bottiglia',
-      'lattina': 'lattina', 'lattine': 'lattine'
+      'gambo': 'gambo', 'gambi': 'gambo', 'cassetta': 'cassetta', 'cassette': 'cassetta',
+      'vaschetta': 'vaschetta', 'vaschette': 'vaschetta', 'retina': 'retina', 'retine': 'retina',
+      'grappolo': 'grappolo', 'grappoli': 'grappolo', 'spicchio': 'spicchio', 'spicchi': 'spicchio',
+      'fetta': 'fetta', 'fette': 'fetta', 'fettina': 'fettina', 'fettine': 'fettina',
+      'uovo': 'uovo', 'uova': 'uova', 'busta': 'busta', 'buste': 'busta',
+      'sacchetto': 'sacchetto', 'sacchetti': 'sacchetto', 'confezione': 'confezione', 'confezioni': 'confezione',
+      'bottiglia': 'bottiglia', 'bottiglie': 'bottiglia', 'lattina': 'lattina', 'lattine': 'lattina'
     };
 
     const UNIT_WORDS_RX = /\b(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|barattol[oi]|vasett[oi]|porzion[ei]|tranci[oi]|test[ae]|cost[ae]|piant[ae]|piantin[ae]|maz(?:zo|zi|zet(?:to|ti)?)|cesp[oi]|cepp[oi]|gamb[oi]|cassett[ae]|vaschett[ae]|retin[ae]|grappol[oi]|spicchi[oi]|fett[ae]|fettin[ae]|uov[ao]|bust[ae]|sacchett[oi]|confezion[ei]|bottigli[ae]|lattin[ae])\b/i;
@@ -1120,7 +1111,6 @@
       const t = String(tok).toLowerCase().replace(/\.$/, '');
       return UNIT_ALIAS_MAP[t] || '';
     }
-
     function parseNumToken(raw) {
       if (!raw) return null;
       const k = String(raw).toLowerCase().replace(',', '.').trim();
@@ -1128,15 +1118,12 @@
       const n = parseFloat(k);
       return Number.isFinite(n) && n > 0 ? n : null;
     }
-
     function cleanPrepAndPunct(s) {
       return String(s || '')
         .replace(/^(?:di|d'|del|della|dei|degli|delle|da)[\s.]+/i, '')
         .replace(/^[,.;:!?*•\-–—]+|[,.;:!?*•\-–—]+$/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+        .replace(/\s+/g, ' ').trim();
     }
-
     function shouldSkipLine(raw) {
       const t = String(raw || '').trim();
       if (!t || t.length < 2) return true;
@@ -1147,25 +1134,19 @@
       if (/^brunelli,\s*padre\s+di\s+giulia$/i.test(t)) return true;
       return false;
     }
-
     function splitOrderChunks(raw) {
       const normalized = String(raw || '')
         .replace(/\r\n/g, '\n')
         .replace(/\b(grazie(?:\s+mille)?|buona\s+giornata|a\s+dopo)\b[.!]*$/gi, '')
-        // Separa punti attaccati a parole tipo "di.mele"
         .replace(/([a-zà-ù]{2,})\.([a-zà-ù]{2,})/gi, '$1 $2')
-        // Spezza su ;, virgole, • inline e "N. / Nr." seguiti da numero/spazio a metà riga
         .replace(/\s*[;]\s*/g, '\n')
         .replace(/,\s*(?=(?:\d|½|¼|¾|1\/2|1\/4|3\/4|mezzo|mezza|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|n\.?\s*\d|nr\.?\s*\d|poco\b|[a-zà-ù]+\s+\d|[a-zà-ù]+\d))/gi, '\n')
         .replace(/\s+[•▪︎➤👉]\s*/g, '\n')
         .replace(/\s+(?=(?:n\.|nr\.)\s*\d)/gi, '\n');
-
       return normalized.split('\n').map(s => s.trim()).filter(Boolean);
     }
-
     function extractNotesAndModifiers(text, noteParts) {
       let s = String(text || '');
-      // Parentesi come nota
       const parenMatches = s.match(/\(([^)]+)\)/g);
       if (parenMatches) {
         parenMatches.forEach(pm => {
@@ -1174,120 +1155,79 @@
           s = s.replace(pm, ' ');
         });
       }
-      // Quantificatore vago "poco"
-      if (/^poco\s+/i.test(s)) {
-        noteParts.unshift('poco');
-        s = s.replace(/^poco\s+/i, '');
-      }
-      // Condizioni / aggettivi finali
+      if (/^poco\s+/i.test(s)) { noteParts.unshift('poco'); s = s.replace(/^poco\s+/i, ''); }
       const modMatch = s.match(/\b((?:non\s+gross[oaie]|piccol[oaie]|grand[ei]|medi[oaie]|tost[oaie]|fresc[oaie]|da\s+mangiare\s+crudi?|per\s+(?:brodo|bambino|fare\s+il\s+brodo)|di\s+ciascuna\s+tip\.?|se\s+.+|altrimenti\s+.+))$/i);
-      if (modMatch) {
-        noteParts.push(modMatch[1].trim());
-        s = s.slice(0, modMatch.index);
-      }
+      if (modMatch) { noteParts.push(modMatch[1].trim()); s = s.slice(0, modMatch.index); }
       return s.replace(/\s+/g, ' ').trim();
     }
-
     function parseQtyFromSpec(spec) {
       let s = String(spec || '').replace(/[*]+/g, '').trim();
       const notes = [];
       s = extractNotesAndModifiers(s, notes);
-
-      // Mezzo chilo / mezzo kg / 1/2kg
       const halfKg = s.match(/^(?:mezzo\s+(?:chilo|kilo|kg)|1\/2\s*kg|½\s*kg)\b/i);
       if (halfKg) {
         const rest = cleanPrepAndPunct(s.slice(halfKg[0].length));
         if (rest) notes.push(rest);
         return { qty: 0.5, unit: 'kg', notes };
       }
-
-      let qty = null;
-      let unit = '';
+      let qty = null, unit = '';
       const att = s.match(/(1\/2|1\/4|3\/4|½|¼|¾|\d+(?:[.,]\d+)?)\s*(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|nr|n)\b/i);
-      if (att) {
-        qty = parseNumToken(att[1]);
-        unit = mapUnitToken(att[2]);
-        s = s.replace(att[0], ' ').trim();
-      } else {
+      if (att) { qty = parseNumToken(att[1]); unit = mapUnitToken(att[2]); s = s.replace(att[0], ' ').trim(); }
+      else {
         const numMatch = s.match(/(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)/i);
-        if (numMatch) {
-          qty = parseNumToken(numMatch[1]);
-          s = s.replace(numMatch[0], ' ').trim();
-        }
+        if (numMatch) { qty = parseNumToken(numMatch[1]); s = s.replace(numMatch[0], ' ').trim(); }
         const unitMatch = s.match(UNIT_WORDS_RX);
-        if (unitMatch) {
-          unit = mapUnitToken(unitMatch[1]);
-          s = s.replace(unitMatch[0], ' ').trim();
-        }
+        if (unitMatch) { unit = mapUnitToken(unitMatch[1]); s = s.replace(unitMatch[0], ' ').trim(); }
       }
-
       s = cleanPrepAndPunct(s);
       if (s) notes.push(s);
       return { qty: qty || 1, unit, notes };
     }
-
     function parseLine(rawLine) {
       if (shouldSkipLine(rawLine)) return null;
       const orig = String(rawLine || '').trim();
       let clean = orig.replace(/^[-•*▪︎➤👉✅✔️]+\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
       if (!clean) return null;
 
-      // Formato con underscore: "mele_ ½ kg. di ciascuna tip."
       const uIdx = clean.indexOf('_');
       if (uIdx !== -1) {
         const name = cleanPrepAndPunct(clean.slice(0, uIdx).replace(/[*]+/g, ''));
         const p = parseQtyFromSpec(clean.slice(uIdx + 1));
         if (!name) return null;
-        return { qty: p.qty, unit: p.unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: p.notes.join('; '), picked: false };
+        return { qty: p.qty, unit: p.unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: p.notes.join('; '), picked: false, missing: false };
       }
 
       let noteParts = [];
       clean = extractNotesAndModifiers(clean, noteParts);
 
-      // "Mezzo chilo di bieta" / "1/2kg di biete"
       const halfKgLead = clean.match(/^(?:mezzo\s+(?:chilo|kilo|kg)|1\/2\s*kg|½\s*kg)\s+(.+)$/i);
       if (halfKgLead) {
         const name = cleanPrepAndPunct(halfKgLead[1]);
         if (!name) return null;
-        return { qty: 0.5, unit: 'kg', name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; '), picked: false };
+        return { qty: 0.5, unit: 'kg', name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; '), picked: false, missing: false };
       }
 
-      // "N. 6 clementine" / "N.10 clementine" / "Nr 2 ..."
       const nLead = clean.match(/^(?:n\.?|nr\.?|numero)\s*(\d+(?:[.,]\d+)?)\s+(.+)$/i);
       if (nLead) {
         const qty = parseNumToken(nLead[1]) || 1;
         const name = cleanPrepAndPunct(nLead[2]);
-        return { qty, unit: 'numero', name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; '), picked: false };
+        return { qty, unit: 'numero', name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; '), picked: false, missing: false };
       }
 
-      // Quantità + unità attaccata/separata all'inizio (es. "1 k broccoli", "1.maz carote", "1kg finocchi")
-      let qty = null;
-      let unit = '';
-      let name = '';
-
+      let qty = null, unit = '', name = '';
       const leadAtt = clean.match(/^(1\/2|1\/4|3\/4|½|¼|¾|\d+(?:[.,]\d+)?)\s*(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|nr|n)\b[.\s]*(.+)$/i);
       const leadMaz = clean.match(/^(\d+)[.\s]*(maz|mazzet|mazzo|mazzi)\b[.\s]*(.+)$/i);
       const leadSep = clean.match(/^(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)\s+(.+)$/i);
 
-      if (leadMaz) {
-        qty = parseNumToken(leadMaz[1]) || 1;
-        unit = 'mazzo';
-        name = leadMaz[3].trim();
-      } else if (leadAtt) {
-        qty = parseNumToken(leadAtt[1]) || 1;
-        unit = mapUnitToken(leadAtt[2]);
-        name = leadAtt[3].trim();
-      } else if (leadSep) {
+      if (leadMaz) { qty = parseNumToken(leadMaz[1]) || 1; unit = 'mazzo'; name = leadMaz[3].trim(); }
+      else if (leadAtt) { qty = parseNumToken(leadAtt[1]) || 1; unit = mapUnitToken(leadAtt[2]); name = leadAtt[3].trim(); }
+      else if (leadSep) {
         qty = parseNumToken(leadSep[1]) || 1;
         let rest = leadSep[2].trim();
         const uMatch = rest.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
-        if (uMatch) {
-          unit = mapUnitToken(uMatch[1]);
-          rest = rest.slice(uMatch[0].length);
-        }
+        if (uMatch) { unit = mapUnitToken(uMatch[1]); rest = rest.slice(uMatch[0].length); }
         name = rest.trim();
       } else {
-        // Quantità/unità alla fine (es. "Noci 1 kg", "Rucola n.1", "Verza1 kg", "Spinaci 600 g")
         const trail = clean.match(/^(.+?)\s*(?:n\.?|nr\.?)\s*(\d+(?:[.,]\d+)?)$/i)
           || clean.match(/^(.+?)\s*(1\/2|1\/4|3\/4|½|¼|¾|\d+(?:[.,]\d+)?)\s*(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz)\b$/i);
         if (trail) {
@@ -1295,7 +1235,6 @@
           qty = parseNumToken(trail[2]) || 1;
           unit = trail[3] ? mapUnitToken(trail[3]) : 'numero';
         } else {
-          // Fallback creativo / senza unità: "1 + prodotto ordinato"
           name = clean;
           qty = 1;
           unit = '';
@@ -1306,13 +1245,7 @@
       name = cleanPrepAndPunct(name);
       if (!name) return null;
 
-      return {
-        qty: qty || 1,
-        unit,
-        name: name.charAt(0).toUpperCase() + name.slice(1),
-        note: noteParts.join('; '),
-        picked: false
-      };
+      return { qty: qty || 1, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; '), picked: false, missing: false };
     }
 
     function parseWhatsAppText() {
@@ -1346,7 +1279,11 @@
 
     function updateDraftItem(i, f, v) { if (state.parsedDraft[i]) state.parsedDraft[i][f] = f==='qty' ? (parseFloat(v)||0) : v; }
     function removeDraftItem(i) { state.parsedDraft.splice(i, 1); renderParsedDraft(); }
-    function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '', picked: false }); renderParsedDraft(); }
+    function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '', picked: false, missing: false }); renderParsedDraft(); }
+    function fillExampleMessage() {
+      document.getElementById('wa-text').value = "1 k broccoli, 2kg di arance, N. 6 clementine, mezzo chilo di bieta, fettine senza osso per 5 persone, 2 coste di sedano (per brodo). Grazie mille";
+      parseWhatsAppText();
+    }
 
     function updateEditOrderUI() {
       const banner = document.getElementById('edit-order-banner');
@@ -1354,8 +1291,7 @@
       if (state.editingOrderId) {
         const ord = state.orders.find(o => o.id === state.editingOrderId);
         banner.style.display = 'flex';
-        document.getElementById('edit-order-banner-text').textContent =
-          `Modifica ordine di ${ord ? ord.clientName : 'cliente'}`;
+        document.getElementById('edit-order-banner-text').textContent = `Modifica ordine di ${ord ? ord.clientName : 'cliente'}`;
         btn.textContent = '💾 Aggiorna Ordine al Banco';
       } else {
         banner.style.display = 'none';
@@ -1372,12 +1308,9 @@
       document.getElementById('order-date').value = ord.date || todayISO(0);
       document.getElementById('order-note').value = ord.note || '';
       state.parsedDraft = (ord.items || []).map(it => ({
-        id: it.id,
-        qty: Number(it.qty) || 1,
-        unit: it.unit || '',
-        name: it.name || '',
-        note: it.note || '',
-        picked: Boolean(it.picked),
+        id: it.id, qty: Number(it.qty) || 1, unit: it.unit || '',
+        name: it.name || '', note: it.note || '',
+        picked: Boolean(it.picked), missing: Boolean(it.missing),
       }));
       document.getElementById('wa-text').value = state.parsedDraft
         .map(it => `${it.qty}${it.unit ? ' ' + it.unit : ''} ${it.name}${it.note ? ' (' + it.note + ')' : ''}`)
@@ -1449,9 +1382,7 @@
         c.name = name; c.phone = phone; c.notes = notes;
         state.orders.forEach(o => { if (String(o.clientId) === editId) o.clientName = name; });
         saveAllData();
-        renderClientSelect(editId);
-        renderClientsCRM();
-        renderBanco();
+        renderClientSelect(editId); renderClientsCRM(); renderBanco();
         closeModal('modal-client');
         showToast('Cliente aggiornato (A–Z)!');
         return;
@@ -1460,8 +1391,7 @@
       const nc = { id: 'c_' + Date.now(), name, phone, notes };
       state.clients.push(nc);
       saveAllData();
-      renderClientSelect(nc.id);
-      renderClientsCRM();
+      renderClientSelect(nc.id); renderClientsCRM();
       closeModal('modal-client');
       showToast('Cliente salvato (A–Z)!');
     }
@@ -1490,9 +1420,7 @@
       });
       state.clients = state.clients.filter(x => String(x.id) !== id);
       saveAllData();
-      renderClientSelect();
-      renderClientsCRM();
-      renderBanco();
+      renderClientSelect(); renderClientsCRM(); renderBanco();
       closeModal('modal-delete-client');
       showToast('Cliente eliminato');
     }
@@ -1503,11 +1431,9 @@
         .filter(i => i.name.trim())
         .map((i, idx) => ({
           id: i.id || ('it_' + Date.now() + '_' + idx),
-          qty: Number(i.qty) || 1,
-          unit: i.unit || '',
-          name: i.name.trim(),
-          note: (i.note || '').trim(),
-          picked: Boolean(i.picked),
+          qty: Number(i.qty) || 1, unit: i.unit || '',
+          name: i.name.trim(), note: (i.note || '').trim(),
+          picked: Boolean(i.picked), missing: Boolean(i.missing),
         }));
       if (!items.length) { showToast('Nessun prodotto'); return; }
       const cid = document.getElementById('order-client').value;
@@ -1518,28 +1444,15 @@
       if (state.editingOrderId) {
         const idx = state.orders.findIndex(o => o.id === state.editingOrderId);
         if (idx !== -1) {
-          state.orders[idx] = {
-            ...state.orders[idx],
-            clientId: cl.id,
-            clientName: cl.name,
-            date: dateVal,
-            note: noteVal,
-            items,
-          };
+          state.orders[idx] = { ...state.orders[idx], clientId: cl.id, clientName: cl.name, date: dateVal, note: noteVal, items };
           showToast('Ordine aggiornato!');
         }
         state.editingOrderId = null;
         updateEditOrderUI();
       } else {
         state.orders.unshift({
-          id: 'ord_' + Date.now(),
-          clientId: cl.id,
-          clientName: cl.name,
-          date: dateVal,
-          note: noteVal,
-          items,
-          receiptAmount: 0,
-          completed: false,
+          id: 'ord_' + Date.now(), clientId: cl.id, clientName: cl.name,
+          date: dateVal, note: noteVal, items, receiptAmount: 0, completed: false,
         });
         showToast('Ordine salvato al banco!');
       }
@@ -1555,60 +1468,120 @@
     function switchTab(t) {
       if (tourState.tab && tourState.tab !== t) closePageTutorial(false);
       currentTab = t;
-      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-      document.getElementById('view-'+t)?.classList.add('active');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + t)?.classList.add('active');
       document.querySelector(`.nav-btn[data-tab="${t}"]`)?.classList.add('active');
-      if (t==='banco') renderBanco(); if (t==='totale') renderTotale(); if (t==='clienti') renderClientsCRM();
+      if (t === 'banco') renderBanco();
+      if (t === 'totale') renderTotale();
+      if (t === 'clienti') renderClientsCRM();
       startPageTutorial(t, false);
     }
 
-    function toggleDirtyHands() { state.dirtyHands=!state.dirtyHands; document.body.classList.toggle('dirty-hands',state.dirtyHands); document.getElementById('btn-dirty-hands').classList.toggle('active',state.dirtyHands); }
+    function toggleDirtyHands() {
+      state.dirtyHands = !state.dirtyHands;
+      document.body.classList.toggle('dirty-hands', state.dirtyHands);
+      document.getElementById('btn-dirty-hands').classList.toggle('active', state.dirtyHands);
+    }
+
+    async function requestScreenWakeLock(showFeedback = false) {
+      const b = document.getElementById('btn-wake-lock');
+      if (!('wakeLock' in navigator) || typeof navigator.wakeLock?.request !== 'function') {
+        state.wakeLockWanted = false;
+        b?.classList.remove('active');
+        if (showFeedback) showToast('Schermo acceso non supportato da questo browser');
+        return false;
+      }
+      try {
+        if (state.wakeLock) {
+          try { await state.wakeLock.release(); } catch (e) {}
+          state.wakeLock = null;
+        }
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        state.wakeLock.addEventListener('release', () => {
+          state.wakeLock = null;
+          if (!state.wakeLockWanted) b?.classList.remove('active');
+        });
+        b?.classList.add('active');
+        if (showFeedback) showToast('Schermo acceso attivo');
+        return true;
+      } catch (e) {
+        if (showFeedback) showToast('Impossibile bloccare lo schermo (risparmio energia o permessi)');
+        return false;
+      }
+    }
+
     async function toggleWakeLock() {
       const b = document.getElementById('btn-wake-lock');
-      if (state.wakeLock) { try{await state.wakeLock.release();}catch(e){} state.wakeLock=null; b.classList.remove('active'); return; }
-      try { state.wakeLock = await navigator.wakeLock.request('screen'); b.classList.add('active'); } catch(e) { b.classList.toggle('active'); }
+      if (state.wakeLockWanted || state.wakeLock) {
+        state.wakeLockWanted = false;
+        if (state.wakeLock) {
+          try { await state.wakeLock.release(); } catch (e) {}
+          state.wakeLock = null;
+        }
+        b?.classList.remove('active');
+        showToast('Schermo acceso disattivato');
+        return;
+      }
+      state.wakeLockWanted = true;
+      const ok = await requestScreenWakeLock(true);
+      if (!ok) state.wakeLockWanted = false;
     }
-    function clearBancoDateFilter() { document.getElementById('banco-filter-date').value=''; renderBanco(); }
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && state.wakeLockWanted && !state.wakeLock) {
+        await requestScreenWakeLock(false);
+      }
+    });
+
+    function clearBancoDateFilter() { document.getElementById('banco-filter-date').value = ''; renderBanco(); }
 
     function renderBanco() {
-      const fd = document.getElementById('banco-filter-date').value, fs = document.getElementById('banco-filter-status').value;
-      const list = state.orders.filter(o => (!fd||o.date===fd) && (fs==='all' || (fs==='pending'?!o.completed:o.completed)));
-      document.getElementById('banco-orders-list').innerHTML = !list.length ? `<div class="card empty-state">Nessun ordine.</div>` : list.map(o=>`
-        <div class="order-card ${o.completed?'completed':''}">
-          <div class="order-top">
-            <div><div class="order-client">${escapeHtml(o.clientName)}</div><div class="order-meta">📅 ${formatDateIT(o.date)}</div></div>
-            <div class="order-actions">
-              <button type="button" class="btn btn-sm btn-outline" onclick="startEditOrder('${o.id}')">✏️ Modifica</button>
-              <button type="button" class="btn btn-sm btn-primary" onclick="toggleOrderCompleted('${o.id}')">${o.completed?'↩️ Riapri':'✅ Chiudi'}</button>
+      const fd = document.getElementById('banco-filter-date').value;
+      const fs = document.getElementById('banco-filter-status').value;
+      const list = state.orders.filter(o => (!fd || o.date === fd) && (fs === 'all' || (fs === 'pending' ? !o.completed : o.completed)));
+      document.getElementById('banco-orders-list').innerHTML = !list.length
+        ? `<div class="card empty-state">Nessun ordine.</div>`
+        : list.map(o => `
+          <div class="order-card ${o.completed ? 'completed' : ''}">
+            <div class="order-top">
+              <div><div class="order-client">${escapeHtml(o.clientName)}</div><div class="order-meta">📅 ${formatDateIT(o.date)}</div></div>
+              <div class="order-actions">
+                <button type="button" class="btn btn-sm btn-outline" onclick="startEditOrder('${o.id}')">✏️ Modifica</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="toggleOrderCompleted('${o.id}')">${o.completed ? '↩️ Riapri' : '✅ Chiudi'}</button>
+              </div>
+            </div>
+            ${o.note ? `<div class="order-note-banner">📌 ${escapeHtml(o.note)}</div>` : ''}
+            ${o.items.map(it => {
+              const stateClass = it.picked ? 'checked' : (it.missing ? 'missing' : '');
+              const rowClass = it.missing ? 'is-missing' : '';
+              const checkSymbol = it.picked ? '✓' : (it.missing ? '✕' : '');
+              return `
+                <div class="pick-item-row ${rowClass}">
+                  <div class="pick-item ${stateClass}" onclick="togglePickItem('${o.id}','${it.id}')">
+                    <div class="pick-check">${checkSymbol}</div>
+                    <div class="pick-qty">${it.qty}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</div>
+                    <div class="pick-label">${escapeHtml(it.name)}${it.note ? `<span class="pick-subnote">${escapeHtml(it.note)}</span>` : ''}</div>
+                  </div>
+                  <button type="button" class="pick-missing-btn" title="Segna come mancante" aria-label="Segna come mancante" onclick="event.stopPropagation(); toggleMissingItem('${o.id}','${it.id}')">✕</button>
+                </div>
+              `;
+            }).join('')}
+            <div class="order-footer">
+              <div class="receipt-box"><span>€</span><input type="number" step="0.01" value="${o.receiptAmount || ''}" onchange="updateOrderReceipt('${o.id}',this.value)"/></div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">🗑️ Elimina</button>
             </div>
           </div>
-          ${o.note ? `<div class="order-note-banner">📌 ${escapeHtml(o.note)}</div>` : ''}
-          ${o.items.map(it => {
-            const stateClass = it.picked ? 'checked' : (it.missing ? 'missing' : '');
-            const rowClass = it.missing ? 'is-missing' : '';
-            const checkSymbol = it.picked ? '✓' : (it.missing ? '✕' : '');
-            return `
-              <div class="pick-item-row ${rowClass}">
-                <div class="pick-item ${stateClass}" onclick="togglePickItem('${o.id}','${it.id}')">
-                  <div class="pick-check">${checkSymbol}</div>
-                  <div class="pick-qty">${it.qty}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</div>
-                  <div class="pick-label">${escapeHtml(it.name)}${it.note ? `<span class="pick-subnote">${escapeHtml(it.note)}</span>` : ''}</div>
-                </div>
-                <button type="button" class="pick-missing-btn" title="Segna come mancante" aria-label="Segna come mancante" onclick="event.stopPropagation(); toggleMissingItem('${o.id}','${it.id}')">✕</button>
-              </div>
-            `;
-          }).join('')}
+        `).join('');
       renderCashBox();
     }
 
-   function togglePickItem(oid, iid) {
+    function togglePickItem(oid, iid) {
       const it = state.orders.find(o => o.id === oid)?.items.find(i => i.id === iid);
       if (!it) return;
       it.picked = !it.picked;
       if (it.picked) it.missing = false;
-      saveAllData();
-      renderBanco();
+      saveAllData(); renderBanco();
     }
 
     function toggleMissingItem(oid, iid) {
@@ -1616,86 +1589,85 @@
       if (!it) return;
       it.missing = !it.missing;
       if (it.missing) it.picked = false;
-      saveAllData();
-      renderBanco();
+      saveAllData(); renderBanco();
     }
-    function toggleOrderCompleted(oid) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.completed=!o.completed; saveAllData(); renderBanco(); }
-    function updateOrderReceipt(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.receiptAmount=parseFloat(v)||0; saveAllData(); renderCashBox(); }
+
+    function toggleOrderCompleted(oid) { const o = state.orders.find(x => x.id === oid); if (!o) return; o.completed = !o.completed; saveAllData(); renderBanco(); }
+    function updateOrderReceipt(oid, v) { const o = state.orders.find(x => x.id === oid); if (!o) return; o.receiptAmount = parseFloat(v) || 0; saveAllData(); renderCashBox(); }
 
     async function deleteOrder(oid) {
       const o = state.orders.find(x => x.id === oid);
       if (!o) return;
-      const ok = await askConfirm({
-        title: 'Elimina ordine',
-        message: `Eliminare definitivamente l'ordine di "${o.clientName}" (${formatDateIT(o.date)})?`,
-        okLabel: '🗑️ Elimina',
-      });
+      const ok = await askConfirm({ title: 'Elimina ordine', message: `Eliminare definitivamente l'ordine di "${o.clientName}" (${formatDateIT(o.date)})?`, okLabel: '🗑️ Elimina' });
       if (!ok) return;
-      if (state.editingOrderId === oid) {
-        state.editingOrderId = null;
-        updateEditOrderUI();
-      }
+      if (state.editingOrderId === oid) { state.editingOrderId = null; updateEditOrderUI(); }
       state.orders = state.orders.filter(x => x.id !== oid);
-      saveAllData();
-      renderBanco();
-      showToast('Ordine eliminato');
+      saveAllData(); renderBanco(); showToast('Ordine eliminato');
     }
 
     async function confirmClearCompleted() {
       const count = state.orders.filter(o => o.completed).length;
       if (!count) { showToast('Nessun ordine completato da svuotare'); return; }
-      const ok = await askConfirm({
-        title: 'Svuota completati',
-        message: `Eliminare definitivamente ${count} ${count === 1 ? 'ordine completato' : 'ordini completati'}?`,
-        okLabel: '🗑️ Svuota',
-      });
+      const ok = await askConfirm({ title: 'Svuota completati', message: `Eliminare definitivamente ${count} ${count === 1 ? 'ordine completato' : 'ordini completati'}?`, okLabel: '🗑️ Svuota' });
       if (!ok) return;
       state.orders = state.orders.filter(o => !o.completed);
-      saveAllData();
-      renderBanco();
-      showToast('Ordini completati svuotati');
+      saveAllData(); renderBanco(); showToast('Ordini completati svuotati');
     }
 
     function renderCashBox() {
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
-      const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
-      const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
+      const day = state.orders.filter(o => o.date === d && (o.completed || o.receiptAmount > 0));
+      const tot = day.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
       document.getElementById('cash-today-total').textContent = formatEuro(tot);
       document.getElementById('cash-today-orders').textContent = day.length;
-      document.getElementById('cash-today-avg').textContent = formatEuro(day.length?tot/day.length:0);
+      document.getElementById('cash-today-avg').textContent = formatEuro(day.length ? tot / day.length : 0);
     }
+
     function closeDailyCash() {
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
-      const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
-      const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
-      state.cashClosures.unshift({ id:'cash_'+Date.now(), date:d, total:tot, ordersCount:day.length });
+      const day = state.orders.filter(o => o.date === d && (o.completed || o.receiptAmount > 0));
+      const tot = day.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
+      state.cashClosures.unshift({ id: 'cash_' + Date.now(), date: d, total: tot, ordersCount: day.length });
       saveAllData(); showToast(`Chiusura ${formatDateIT(d)}: ${formatEuro(tot)}`);
     }
 
-    function clearTotaleDate() { document.getElementById('totale-date').value=''; renderTotale(); }
+    function clearTotaleDate() { document.getElementById('totale-date').value = ''; renderTotale(); }
     function getAggregatedItems() {
       const fd = document.getElementById('totale-date').value, sc = document.getElementById('totale-scope').value, m = new Map();
-      state.orders.forEach(o=>{ if(fd&&o.date!==fd)return; if(sc!=='all_orders'&&o.completed)return; o.items.forEach(it=>{ if(sc==='unpicked'&&it.picked)return; const k=it.name.toLowerCase()+'__'+it.unit; if(!m.has(k))m.set(k,{name:it.name,unit:it.unit,qty:0}); m.get(k).qty+=Number(it.qty)||0; }); });
-      return Array.from(m.values()).sort((a,b)=>a.name.localeCompare(b.name));
+      state.orders.forEach(o => {
+        if (fd && o.date !== fd) return;
+        if (sc !== 'all_orders' && o.completed) return;
+        o.items.forEach(it => {
+          if (sc === 'unpicked' && (it.picked || it.missing)) return;
+          const k = it.name.toLowerCase() + '__' + it.unit;
+          if (!m.has(k)) m.set(k, { name: it.name, unit: it.unit, qty: 0 });
+          m.get(k).qty += Number(it.qty) || 0;
+        });
+      });
+      return Array.from(m.values()).sort((a, b) => a.name.localeCompare(b.name));
     }
     function renderTotale() {
       const items = getAggregatedItems();
-      document.getElementById('totale-list-card').innerHTML = !items.length ? `<div class="empty-state">Vuoto.</div>` : items.map(it=>`<div class="agg-row"><div class="agg-name">${escapeHtml(it.name)}</div><div class="agg-qty">${Number(it.qty.toFixed(3))}${it.unit?' '+escapeHtml(it.unit):''}</div></div>`).join('');
+      document.getElementById('totale-list-card').innerHTML = !items.length
+        ? `<div class="empty-state">Vuoto.</div>`
+        : items.map(it => `<div class="agg-row"><div class="agg-name">${escapeHtml(it.name)}</div><div class="agg-qty">${Number(it.qty.toFixed(3))}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</div></div>`).join('');
     }
     function copyShoppingList() {
-      const items = getAggregatedItems(); if(!items.length)return;
-      navigator.clipboard?.writeText(items.map(it=>`- ${Number(it.qty.toFixed(3))}${it.unit?' '+it.unit:''} ${it.name}`).join('\n')).then(()=>showToast('Copiata!'));
+      const items = getAggregatedItems(); if (!items.length) return;
+      navigator.clipboard?.writeText(items.map(it => `- ${Number(it.qty.toFixed(3))}${it.unit ? ' ' + it.unit : ''} ${it.name}`).join('\n')).then(() => showToast('Copiata!'));
     }
 
     function renderClientsCRM() {
       sortClientsAlpha();
-      const q = (document.getElementById('crm-search').value||'').toLowerCase().trim();
-      const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q) || (c.notes||'').toLowerCase().includes(q));
+      const q = (document.getElementById('crm-search').value || '').toLowerCase().trim();
+      const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q));
       document.getElementById('crm-clients-list').innerHTML = !list.length
         ? `<div class="card empty-state">Nessun cliente trovato.</div>`
         : list.map(c => {
             const ord = state.orders.filter(o => String(o.clientId) === String(c.id));
+            const count = ord.length;
             const tot = ord.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
+            const avg = count ? tot / count : 0;
             return `
               <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -1709,9 +1681,10 @@
                     ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="openDeleteClientModal('${c.id}')">🗑️ Elimina</button>` : ''}
                   </div>
                 </div>
-                <div style="display:flex; gap:12px; margin-top:8px; font-size:12px; font-weight:800; color:var(--text-muted);">
-                  <span>Ordini: ${ord.length}</span>
-                  <span>Speso: ${formatEuro(tot)}</span>
+                <div class="client-stats">
+                  <div class="client-stat"><div class="client-stat-val">${count}</div><div class="client-stat-lbl">Ordini</div></div>
+                  <div class="client-stat"><div class="client-stat-val">${formatEuro(tot)}</div><div class="client-stat-lbl">Spesa tot.</div></div>
+                  <div class="client-stat"><div class="client-stat-val">${formatEuro(avg)}</div><div class="client-stat-lbl">Media</div></div>
                 </div>
               </div>
             `;
@@ -1719,8 +1692,8 @@
     }
 
     function exportBackupJSON() {
-      const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'});
-      const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u);
+      const b = new Blob([JSON.stringify({ clients: state.clients, orders: state.orders, cashClosures: state.cashClosures }, null, 2)], { type: 'application/json' });
+      const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u);
     }
 
     function triggerImportMode(mode) {
@@ -1736,7 +1709,19 @@
         if (item && item.id) map.set(String(item.id), item);
       });
       (Array.isArray(incomingArr) ? incomingArr : []).forEach(item => {
-        if (item && item.id) map.set(String(item.id), item);
+        if (!item || !item.id) return;
+        const key = String(item.id);
+        const prev = map.get(key);
+        if (!prev) {
+          map.set(key, item);
+          return;
+        }
+        map.set(key, {
+          ...prev,
+          ...item,
+          receiptAmount: Math.max(Number(prev.receiptAmount) || 0, Number(item.receiptAmount) || 0),
+          completed: Boolean(prev.completed || item.completed),
+        });
       });
       return Array.from(map.values());
     }
@@ -1751,7 +1736,7 @@
             state.clients = mergeById(state.clients, d.clients);
             state.orders = mergeById(state.orders, d.orders);
             state.cashClosures = mergeById(state.cashClosures, d.cashClosures);
-            showToast('Merge sicuro completato!');
+            showToast('Merge intelligente completato!');
           } else {
             const ok = await askConfirm({
               title: 'Sostituisci tutti i dati',
@@ -1787,7 +1772,7 @@
       renderClientSelect(); updateBadges();
       await initAuthState();
     }
-    if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootApp); else bootApp();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp); else bootApp();
   </script>
 </body>
 </html>
