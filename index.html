@@ -322,7 +322,7 @@
           <div class="step-title"><span class="step-num">3</span> Incolla Testo Ordine</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
         </div>
-        <textarea id="wa-text" placeholder="Es. 1 k broccoli, 2kg di arance, N. 6 clementine, fettine per 5 persone"></textarea>
+        <textarea id="wa-text" placeholder="Es. 2kg di arance 2kg di clementine 6 fuji 500g di noci 1 fila pane 12uova"></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
           <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
@@ -538,8 +538,9 @@
       '', 'kg', 'hg', 'etto', 'g', 'pz', 'numero', 'porzione', 'trancio',
       'barattolo', 'vasetto', 'cespo', 'costa', 'pianta', 'piantina',
       'mazzo', 'mazzetto', 'ceppo', 'gambo', 'cassetta', 'vaschetta',
-      'retina', 'grappolo', 'spicchio', 'fetta', 'fettina', 'uovo',
-      'busta', 'sacchetto', 'confezione', 'bottiglia', 'lattina'
+      'retina', 'grappolo', 'spicchio', 'fetta', 'fettina', 'uovo', 'uova',
+      'busta', 'sacchetto', 'confezione', 'pacco', 'fila', 'teglia',
+      'bottiglia', 'lattina'
     ];
 
     let state = {
@@ -701,7 +702,7 @@
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
     async function handleInstallClick() {
       if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; return; }
-      document.getElementById('install-modal-body').innerHTML = 'Usa il menu del browser (⋮ o Condividi) -> <strong>Aggiungi a schermata Home</strong>.';
+      document.getElementById('install-modal-body').innerHTML = 'Usa il menu del browser (⋮ o Condividi) -&gt; <strong>Aggiungi a schermata Home</strong>.';
       document.getElementById('modal-install').classList.add('open');
     }
 
@@ -1067,13 +1068,15 @@
     }
 
     /* =========================================================
-       PARSER AGGIORNATO (UNITÀ IT, FLUSSO CONTINUO, NOTE, 1+PROD)
+       PARSER AGGIORNATO (SENZA PUNTEGGIATURA, LETTERE->NUMERI)
        ========================================================= */
     const WORD_NUMS = {
       'mezzo': 0.5, 'mezza': 0.5, 'mezzi': 0.5, 'mezze': 0.5,
       '½': 0.5, '¼': 0.25, '¾': 0.75, '1/2': 0.5, '1/4': 0.25, '3/4': 0.75,
       'un': 1, 'uno': 1, 'una': 1, 'due': 2, 'tre': 3, 'quattro': 4, 'cinque': 5,
-      'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10
+      'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10, 'undici': 11,
+      'dodici': 12, 'tredici': 13, 'quattordici': 14, 'quindici': 15, 'venti': 20,
+      'trenta': 30, 'cento': 100
     };
 
     const UNIT_ALIAS_MAP = {
@@ -1095,18 +1098,25 @@
       'vaschetta': 'vaschetta', 'vaschette': 'vaschetta', 'retina': 'retina', 'retine': 'retina',
       'grappolo': 'grappolo', 'grappoli': 'grappolo', 'spicchio': 'spicchio', 'spicchi': 'spicchio',
       'fetta': 'fetta', 'fette': 'fetta', 'fettina': 'fettina', 'fettine': 'fettina',
-      'uovo': 'uovo', 'uova': 'uova', 'busta': 'busta', 'buste': 'busta',
-      'sacchetto': 'sacchetto', 'sacchetti': 'sacchetto', 'confezione': 'confezione', 'confezioni': 'confezione',
-      'bottiglia': 'bottiglia', 'bottiglie': 'bottiglia', 'lattina': 'lattina', 'lattine': 'lattina'
+      'uovo': 'uova', 'uova': 'uova',
+      'busta': 'busta', 'buste': 'busta',
+      'sacchetto': 'sacchetto', 'sacchetti': 'sacchetto',
+      'confezione': 'confezione', 'confezioni': 'confezione',
+      'pacco': 'pacco', 'pacchi': 'pacco',
+      'fila': 'fila', 'file': 'fila',
+      'teglia': 'teglia', 'teglie': 'teglia',
+      'bottiglia': 'bottiglia', 'bottiglie': 'bottiglia',
+      'lattina': 'lattina', 'lattine': 'lattina'
     };
 
-    const UNIT_WORDS_RX = /\b(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|barattol[oi]|vasett[oi]|porzion[ei]|tranci[oi]|test[ae]|cost[ae]|piant[ae]|piantin[ae]|maz(?:zo|zi|zet(?:to|ti)?)|cesp[oi]|cepp[oi]|gamb[oi]|cassett[ae]|vaschett[ae]|retin[ae]|grappol[oi]|spicchi[oi]|fett[ae]|fettin[ae]|uov[ao]|bust[ae]|sacchett[oi]|confezion[ei]|bottigli[ae]|lattin[ae])\b/i;
+    const UNIT_WORDS_RX = /\b(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|barattol[oi]|vasett[oi]|porzion[ei]|tranci[oi]|test[ae]|cost[ae]|piant[ae]|piantin[ae]|maz(?:zo|zi|zet(?:to|ti)?)|cesp[oi]|cepp[oi]|gamb[oi]|cassett[ae]|vaschett[ae]|retin[ae]|grappol[oi]|spicchi[oi]|fett[ae]|fettin[ae]|uov[ao]|bust[ae]|sacchett[oi]|confezion[ei]|pacc(?:o|hi)|fil[ae]|tegli[ae]|bottigli[ae]|lattin[ae])\b/i;
 
     function mapUnitToken(tok) {
       if (!tok) return '';
       const t = String(tok).toLowerCase().replace(/\.$/, '');
       return UNIT_ALIAS_MAP[t] || '';
     }
+
     function parseNumToken(raw) {
       if (!raw) return null;
       const k = String(raw).toLowerCase().replace(',', '.').trim();
@@ -1114,33 +1124,45 @@
       const n = parseFloat(k);
       return Number.isFinite(n) && n > 0 ? n : null;
     }
+
     function cleanPrepAndPunct(s) {
       return String(s || '')
         .replace(/^(?:di|d'|del|della|dei|degli|delle|da)[\s.]+/i, '')
+        .replace(/\b(?:per\s+favore(?:\s+tutto\s+fresco)?|tutto\s+fresco|grazie(?:\s+mille)?|buona\s+giornata|a\s+dopo)\b[.!]*$/gi, '')
         .replace(/^[,.;:!?*•\-–—]+|[,.;:!?*•\-–—]+$/g, '')
         .replace(/\s+/g, ' ').trim();
     }
+
     function shouldSkipLine(raw) {
       const t = String(raw || '').trim();
       if (!t || t.length < 2) return true;
       if (/^\*[^*]+\*$/.test(t)) return true;
-      if (/^(?:ciao|buon\s*giorno|buona\s*sera|buongiorno|buonasera|salve|grazie(?:\s+mille)?|ok|perfetto|va\s+bene)[.!]*$/i.test(t)) return true;
+      if (/^(?:ciao|buon\s*giorno|buona\s*sera|buongiorno|buonasera|salve|grazie(?:\s+mille)?|ok|perfetto|va\s+bene|per\s+favore(?:\s+tutto\s+fresco)?|tutto\s+fresco)[.!]*$/i.test(t)) return true;
       if (/^ordine\s+(?:x|per)\b/i.test(t)) return true;
       if (/^cerca\s+di\s+fare\s+un\s+totale\b/i.test(t)) return true;
-      if (/^brunelli,\s*padre\s+di\s+giulia$/i.test(t)) return true;
+      if (/^[A-Za-zÀ-ù]+$/.test(t) && !UNIT_WORDS_RX.test(t)) return true;
       return false;
     }
+
     function splitOrderChunks(raw) {
+      const numWordStart = '(?:½|¼|¾|1\\/2|1\\/4|3\\/4|\\d+(?:[.,]\\d+)?(?:\\s*(?:kg|k|hg|g|gr|pz|uova|uovo)\\b)?|(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|venti|trenta|cento)\\b|n\\.?\\s*\\d+|nr\\.?\\s*\\d+)';
+
       const normalized = String(raw || '')
         .replace(/\r\n/g, '\n')
-        .replace(/\b(grazie(?:\s+mille)?|buona\s+giornata|a\s+dopo)\b[.!]*$/gi, '')
+        .replace(/(\d+(?:[.,]\d+)?)([a-zà-ù]{1,12})\b/gi, '$1 $2')
+        .replace(/\b(grazie(?:\s+mille)?|per\s+favore(?:\s+tutto\s+fresco)?|tutto\s+fresco|buona\s+giornata|a\s+dopo)\b[.!]*$/gi, '')
         .replace(/([a-zà-ù]{2,})\.([a-zà-ù]{2,})/gi, '$1 $2')
         .replace(/\s*[;]\s*/g, '\n')
-        .replace(/,\s*(?=(?:\d|½|¼|¾|1\/2|1\/4|3\/4|mezzo|mezza|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|n\.?\s*\d|nr\.?\s*\d|poco\b|[a-zà-ù]+\s+\d|[a-zà-ù]+\d))/gi, '\n')
-        .replace(/\s+[•▪︎➤👉]\s*/g, '\n')
-        .replace(/\s+(?=(?:n\.|nr\.)\s*\d)/gi, '\n');
-      return normalized.split('\n').map(s => s.trim()).filter(Boolean);
+        .replace(/\s*[•▪︎➤👉]\s*/g, '\n')
+        .replace(/,\s*/g, '\n')
+        .replace(new RegExp(`(?<=\\S)\\s+(?=${numWordStart})`, 'gi'), '\n');
+
+      return normalized
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
     }
+
     function extractNotesAndModifiers(text, noteParts) {
       let s = String(text || '');
       const parenMatches = s.match(/\(([^)]+)\)/g);
@@ -1152,10 +1174,11 @@
         });
       }
       if (/^poco\s+/i.test(s)) { noteParts.unshift('poco'); s = s.replace(/^poco\s+/i, ''); }
-      const modMatch = s.match(/\b((?:non\s+gross[oaie]|piccol[oaie]|grand[ei]|medi[oaie]|tost[oaie]|fresc[oaie]|da\s+mangiare\s+crudi?|per\s+(?:brodo|bambino|fare\s+il\s+brodo)|di\s+ciascuna\s+tip\.?|se\s+.+|altrimenti\s+.+))$/i);
+      const modMatch = s.match(/\b((?:non\s+gross[oaie]|piccol[oaie]|grand[ei]|medi[oaie]|tost[oaie]|fresc[oaie]|da\s+mangiare\s+crudi?|per\s+(?:brodo|il\s+brodo|bambino|fare\s+il\s+brodo|capodanno|polenta)|di\s+ciascuna\s+tip\.?|se\s+.+|altrimenti\s+.+))$/i);
       if (modMatch) { noteParts.push(modMatch[1].trim()); s = s.slice(0, modMatch.index); }
       return s.replace(/\s+/g, ' ').trim();
     }
+
     function parseQtyFromSpec(spec) {
       let s = String(spec || '').replace(/[*]+/g, '').trim();
       const notes = [];
@@ -1167,10 +1190,10 @@
         return { qty: 0.5, unit: 'kg', notes };
       }
       let qty = null, unit = '';
-      const att = s.match(/(1\/2|1\/4|3\/4|½|¼|¾|\d+(?:[.,]\d+)?)\s*(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|nr|n)\b/i);
+      const att = s.match(/(1\/2|1\/4|3\/4|½|¼|¾|\d+(?:[.,]\d+)?)\s*(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|nr|n|uova|uovo)\b/i);
       if (att) { qty = parseNumToken(att[1]); unit = mapUnitToken(att[2]); s = s.replace(att[0], ' ').trim(); }
       else {
-        const numMatch = s.match(/(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)/i);
+        const numMatch = s.match(/(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|venti|trenta|cento)\b)/i);
         if (numMatch) { qty = parseNumToken(numMatch[1]); s = s.replace(numMatch[0], ' ').trim(); }
         const unitMatch = s.match(UNIT_WORDS_RX);
         if (unitMatch) { unit = mapUnitToken(unitMatch[1]); s = s.replace(unitMatch[0], ' ').trim(); }
@@ -1179,10 +1202,15 @@
       if (s) notes.push(s);
       return { qty: qty || 1, unit, notes };
     }
+
     function parseLine(rawLine) {
       if (shouldSkipLine(rawLine)) return null;
       const orig = String(rawLine || '').trim();
-      let clean = orig.replace(/^[-•*▪︎➤👉✅✔️]+\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
+      let clean = orig
+        .replace(/^[-•*▪︎➤👉✅✔️]+\s*/, '')
+        .replace(/^\d+[.)]\s+/, '')
+        .replace(/(\d+(?:[.,]\d+)?)([a-zà-ù]{1,12})\b/gi, '$1 $2')
+        .trim();
       if (!clean) return null;
 
       const uIdx = clean.indexOf('_');
@@ -1211,18 +1239,27 @@
       }
 
       let qty = null, unit = '', name = '';
-      const leadAtt = clean.match(/^(1\/2|1\/4|3\/4|½|¼|¾|\d+(?:[.,]\d+)?)\s*(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|nr|n)\b[.\s]*(.+)$/i);
+      const leadAtt = clean.match(/^(1\/2|1\/4|3\/4|½|¼|¾|\d+(?:[.,]\d+)?)\s*(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|nr|n|uova|uovo)\b[.\s]*(.*)$/i);
       const leadMaz = clean.match(/^(\d+)[.\s]*(maz|mazzet|mazzo|mazzi)\b[.\s]*(.+)$/i);
-      const leadSep = clean.match(/^(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)\s+(.+)$/i);
+      const leadSep = clean.match(/^(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|venti|trenta|cento)\b)\s+(.+)$/i);
 
-      if (leadMaz) { qty = parseNumToken(leadMaz[1]) || 1; unit = 'mazzo'; name = leadMaz[3].trim(); }
-      else if (leadAtt) { qty = parseNumToken(leadAtt[1]) || 1; unit = mapUnitToken(leadAtt[2]); name = leadAtt[3].trim(); }
-      else if (leadSep) {
+      if (leadMaz) {
+        qty = parseNumToken(leadMaz[1]) || 1;
+        unit = 'mazzo';
+        name = leadMaz[3].trim();
+      } else if (leadAtt) {
+        qty = parseNumToken(leadAtt[1]) || 1;
+        unit = mapUnitToken(leadAtt[2]);
+        name = (leadAtt[3] || '').trim() || (unit === 'uova' ? 'Uova' : '');
+      } else if (leadSep) {
         qty = parseNumToken(leadSep[1]) || 1;
         let rest = leadSep[2].trim();
         const uMatch = rest.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
-        if (uMatch) { unit = mapUnitToken(uMatch[1]); rest = rest.slice(uMatch[0].length); }
-        name = rest.trim();
+        if (uMatch) {
+          unit = mapUnitToken(uMatch[1]);
+          rest = rest.slice(uMatch[0].length);
+        }
+        name = rest.trim() || (unit === 'uova' ? 'Uova' : '');
       } else {
         const trail = clean.match(/^(.+?)\s*(?:n\.?|nr\.?)\s*(\d+(?:[.,]\d+)?)$/i)
           || clean.match(/^(.+?)\s*(1\/2|1\/4|3\/4|½|¼|¾|\d+(?:[.,]\d+)?)\s*(k|kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz)\b$/i);
@@ -1277,7 +1314,7 @@
     function removeDraftItem(i) { state.parsedDraft.splice(i, 1); renderParsedDraft(); }
     function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '', picked: false, missing: false }); renderParsedDraft(); }
     function fillExampleMessage() {
-      document.getElementById('wa-text').value = "1 k broccoli, 2kg di arance, N. 6 clementine, mezzo chilo di bieta, fettine senza osso per 5 persone, 2 coste di sedano (per brodo). Grazie mille";
+      document.getElementById('wa-text').value = "2kg di arance 2kg di clementine 2kg di patate 2 insalate 6 fuji 500g di noci 1 fila pane una teglia lasagne 10 salsicce 1 barattolo sottaceti 12uova";
       parseWhatsAppText();
     }
 
